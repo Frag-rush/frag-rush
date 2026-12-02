@@ -1,13 +1,29 @@
 package com.fragrush
 
+import com.badlogic.gdx.Gdx
 import com.badlogic.gdx.physics.box2d.Box2D
 import ktx.app.KtxGame
 import ktx.app.KtxScreen
 
 class FragRush : KtxGame<KtxScreen>(clearScreen = false) {
+    private lateinit var progress: PlayerProgress
+
     override fun create() {
         Box2D.init()
-        addScreen(PrototypeScreen())
+        progress = PlayerProgress(Gdx.app.getPreferences(PlayerProgress.PREFERENCES_NAME))
+        addScreen(MenuScreen(progress, ::openLevel))
+        setScreen<MenuScreen>()
+    }
+
+    private fun openLevel(levelIndex: Int) {
+        if (!progress.canPlay(levelIndex)) return
+        val run = LevelRun(levelIndex, progress::recordCompletion)
+        addScreen(PrototypeScreen(run, ::returnToMenu))
         setScreen<PrototypeScreen>()
+    }
+
+    private fun returnToMenu() {
+        setScreen<MenuScreen>()
+        removeScreen<PrototypeScreen>()?.dispose()
     }
 }

@@ -3,8 +3,11 @@ package com.fragrush
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Disposable
 
-internal class LevelRun : Disposable {
-    private var levelIndex = 0
+internal class LevelRun(
+    startLevelIndex: Int = 0,
+    private val onLevelCompleted: (Int) -> Unit = {},
+) : Disposable {
+    private var levelIndex = startLevelIndex
     private var shot = ShotWorld(Arena.levels[levelIndex])
     private var resultTime = 0f
 
@@ -30,7 +33,10 @@ internal class LevelRun : Disposable {
 
     fun update(delta: Float) {
         when (shotState) {
-            ShotState.IN_FLIGHT -> shot.update(delta)
+            ShotState.IN_FLIGHT -> {
+                shot.update(delta)
+                if (shotState == ShotState.HIT) onLevelCompleted(levelIndex)
+            }
             ShotState.HIT -> {
                 if (advancing && waitForResult(delta, HIT_DELAY)) openLevel(levelIndex + 1)
             }
