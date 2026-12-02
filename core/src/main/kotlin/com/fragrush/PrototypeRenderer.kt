@@ -1,0 +1,165 @@
+package com.fragrush
+
+import com.badlogic.gdx.graphics.Color
+import com.badlogic.gdx.graphics.g2d.BitmapFont
+import com.badlogic.gdx.graphics.g2d.SpriteBatch
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType.Filled
+import com.badlogic.gdx.math.Matrix4
+import com.badlogic.gdx.math.Rectangle
+import com.badlogic.gdx.math.Vector2
+import com.badlogic.gdx.utils.Align
+import com.badlogic.gdx.utils.Disposable
+import com.badlogic.gdx.utils.viewport.Viewport
+import ktx.app.clearScreen
+
+internal class PrototypeRenderer(private val viewport: Viewport) : Disposable {
+    private val shapes = ShapeRenderer()
+    private val batch = SpriteBatch()
+    private val title = BitmapFont().apply { data.setScale(2.4f) }
+    private val font = BitmapFont().apply { data.setScale(1.35f) }
+    private val textProjection = Matrix4().setToOrtho2D(0f, 0f, 960f, 540f)
+
+    fun draw(run: LevelRun, velocity: Vector2) {
+        clearScreen(0.021f, 0.036f, 0.065f, 1f)
+        viewport.apply()
+        shapes.projectionMatrix = viewport.camera.combined
+        shapes.begin(Filled)
+        drawArena(run.level)
+        if (!run.advancing) drawRestartButton()
+        drawRelay(run.level, run.shotState == ShotState.HIT)
+        if (run.canAim) drawAim(velocity)
+        drawOrb(run.orbX, run.orbY)
+        shapes.end()
+        drawHud(run)
+    }
+
+    private fun drawArena(level: Level) {
+        shapes.color = sky
+        shapes.rect(0f, 0f, Arena.WIDTH, Arena.HEIGHT)
+        shapes.color = grid
+        for (x in 1..17) shapes.rect(x.toFloat(), Arena.FLOOR_TOP, 0.016f, 7.1f)
+        for (y in 2..8) shapes.rect(0f, y.toFloat(), Arena.WIDTH, 0.016f)
+
+        shapes.color = skyline
+        shapes.rect(0f, Arena.FLOOR_TOP, Arena.WIDTH, 0.65f)
+        shapes.triangle(0f, 1.95f, 2.8f, 3.2f, 7.6f, 1.95f)
+        shapes.triangle(7.5f, 1.95f, 12.35f, 3.65f, 16.9f, 1.95f)
+        shapes.triangle(14.1f, 1.95f, 17.45f, 2.85f, 18f, 1.95f)
+
+        for (platform in level.platforms) {
+            shapes.color = terrain
+            shapes.rect(platform.x, platform.y, platform.width, platform.height)
+            shapes.color = terrainEdge
+            shapes.rect(platform.x, platform.y + platform.height - 0.08f, platform.width, 0.08f)
+        }
+
+        shapes.color = terrainEdge
+        shapes.rect(Arena.ORB_X - 0.5f, 1.43f, 1f, 0.08f)
+        shapes.color = accent
+        shapes.rect(Arena.ORB_X - 0.27f, 1.43f, 0.54f, 0.08f)
+
+        shapes.color = statusBar
+        shapes.rect(0.36f, 0.25f, 17.28f, 0.68f)
+    }
+
+    private fun drawRestartButton() {
+        shapes.color = terrain
+        shapes.rect(restartButton.x, restartButton.y, restartButton.width, restartButton.height)
+        shapes.color = terrainEdge
+        shapes.rect(restartButton.x, restartButton.y, restartButton.width, 0.045f)
+    }
+
+    private fun drawRelay(level: Level, active: Boolean) {
+        val x = level.relayX
+        val y = level.relayY
+        shapes.color = if (active) mint else relayBlue
+        shapes.rectLine(x, y, x, level.relayBaseY, 0.08f)
+        shapes.circle(x, y, 0.62f, 40)
+        shapes.color = statusBar
+        shapes.circle(x, y, Arena.RELAY_RADIUS, 36)
+        shapes.color = if (active) mint else relayBlue
+        shapes.circle(x, y, 0.21f, 26)
+        shapes.color = bright
+        shapes.circle(x, y, 0.075f, 18)
+    }
+
+    private fun drawAim(velocity: Vector2) {
+        shapes.color = accent
+        if (velocity.len2() >= Arena.MIN_THROW_SPEED_SQUARED) {
+            for (index in 1..11) {
+                val t = index * 0.09f
+                val x = Arena.ORB_X + velocity.x * t
+                val y = Arena.ORB_Y + velocity.y * t - Arena.GRAVITY * t * t / 2f
+                if (y < Arena.FLOOR_TOP || x !in 0f..Arena.WIDTH || y > 8.3f) break
+                shapes.circle(x, y, 0.075f - index * 0.003f, 12)
+            }
+        } else {
+            shapes.color = terrainEdge
+            shapes.circle(Arena.ORB_X, Arena.ORB_Y, 0.46f, 32)
+            shapes.color = skyline
+            shapes.circle(Arena.ORB_X, Arena.ORB_Y, 0.41f, 32)
+        }
+    }
+
+    private fun drawOrb(x: Float, y: Float) {
+        shapes.color = accent
+        shapes.circle(x, y, Arena.ORB_RADIUS, 28)
+        shapes.color = bright
+        shapes.circle(x - 0.055f, y + 0.075f, 0.095f, 18)
+    }
+
+    private fun drawHud(run: LevelRun) {
+        batch.projectionMatrix = textProjection
+        batch.begin()
+        title.color = bright
+        title.draw(batch, "FRAG RUSH", 35f, 510f)
+        font.color = subdued
+        font.draw(batch, "Level ${run.levelNumber} / ${run.levelCount}   ${run.level.name}", 37f, 464f)
+        font.color = if (run.throwsLeft == 0) accent else bright
+        font.draw(batch, "Throws left: ${run.throwsLeft}", 641f, 495f)
+        if (!run.advancing) drawRestartLabel(run)
+        font.color = if (run.shotState == ShotState.HIT) mint else bright
+        val message = when (run.shotState) {
+            ShotState.READY -> "Drag the orb back and release."
+            ShotState.IN_FLIGHT -> "Orb in flight"
+            ShotState.HIT -> if (run.complete) "All relays online!" else "Relay online. Next level..."
+            ShotState.MISSED -> if (run.outOfThrows) "Out of throws. Retry this level." else "Missed. Next orb..."
+        }
+        font.draw(batch, message, 34f, 43f)
+        batch.end()
+    }
+
+    private fun drawRestartLabel(run: LevelRun) {
+        val label = when {
+            run.complete -> "Play again"
+            run.outOfThrows -> "Retry"
+            else -> "Restart"
+        }
+        val textScale = 960f / Arena.WIDTH
+        font.color = bright
+        font.draw(batch, label, restartButton.x * textScale, 495f, restartButton.width * textScale, Align.center, false)
+    }
+
+    override fun dispose() {
+        font.dispose()
+        title.dispose()
+        batch.dispose()
+        shapes.dispose()
+    }
+
+    companion object {
+        val restartButton = Rectangle(15.05f, 8.85f, 2.33f, 0.92f)
+        private val sky = Color.valueOf("0C1729")
+        private val grid = Color.valueOf("14233A")
+        private val skyline = Color.valueOf("182B42")
+        private val terrain = Color.valueOf("263953")
+        private val terrainEdge = Color.valueOf("52718B")
+        private val statusBar = Color.valueOf("111F34")
+        private val accent = Color.valueOf("FFAE5C")
+        private val relayBlue = Color.valueOf("48C7F4")
+        private val mint = Color.valueOf("62E6A7")
+        private val bright = Color.valueOf("F2F7FC")
+        private val subdued = Color.valueOf("ADBED4")
+    }
+}

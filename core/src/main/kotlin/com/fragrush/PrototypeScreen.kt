@@ -1,0 +1,108 @@
+package com.fragrush
+
+import com.badlogic.gdx.Gdx
+import com.badlogic.gdx.Input
+import com.badlogic.gdx.InputAdapter
+import com.badlogic.gdx.math.Vector2
+import com.badlogic.gdx.utils.viewport.FitViewport
+import ktx.app.KtxScreen
+
+internal class PrototypeScreen : KtxScreen {
+    private val levelRun = LevelRun()
+    private val viewport = FitViewport(Arena.WIDTH, Arena.HEIGHT)
+    private val renderer = PrototypeRenderer(viewport)
+    private val touch = Vector2()
+    private val grabOrigin = Vector2()
+    private val velocity = Vector2()
+    private var dragPointer = NO_POINTER
+
+    private val input = object : InputAdapter() {
+        override fun touchDown(screenX: Int, screenY: Int, pointer: Int, button: Int): Boolean {
+            if (button != Input.Buttons.LEFT || dragPointer != NO_POINTER) return false
+            locate(screenX, screenY)
+            if (PrototypeRenderer.restartButton.contains(touch)) {
+                levelRun.restart()
+                return true
+            }
+            if (!levelRun.canAim || touch.dst2(Arena.ORB_X, Arena.ORB_Y) > 0.9f * 0.9f) {
+                return false
+            }
+            grabOrigin.set(touch)
+            velocity.setZero()
+            dragPointer = pointer
+            return true
+        }
+
+        override fun touchDragged(screenX: Int, screenY: Int, pointer: Int): Boolean {
+            if (dragPointer != pointer) return false
+            aim(screenX, screenY)
+            return true
+        }
+
+        override fun touchUp(screenX: Int, screenY: Int, pointer: Int, button: Int): Boolean {
+            if (dragPointer != pointer || button != Input.Buttons.LEFT) return false
+            aim(screenX, screenY)
+            levelRun.launch(velocity)
+            cancelAim()
+            return true
+        }
+
+        override fun touchCancelled(screenX: Int, screenY: Int, pointer: Int, button: Int): Boolean {
+            if (dragPointer != pointer) return false
+            cancelAim()
+            return true
+        }
+
+        override fun keyDown(keycode: Int): Boolean {
+            if (keycode != Input.Keys.R) return false
+            cancelAim()
+            levelRun.restart()
+            return true
+        }
+    }
+
+    private fun locate(x: Int, y: Int) {
+        viewport.unproject(touch.set(x.toFloat(), y.toFloat()))
+    }
+
+    private fun aim(x: Int, y: Int) {
+        locate(x, y)
+        velocity.set(grabOrigin).sub(touch).scl(Arena.DRAG_SCALE).limit(Arena.MAX_THROW_SPEED)
+    }
+
+    private fun cancelAim() {
+        dragPointer = NO_POINTER
+        velocity.setZero()
+    }
+
+    override fun show() {
+        Gdx.input.inputProcessor = input
+    }
+
+    override fun resize(width: Int, height: Int) {
+        cancelAim()
+        viewport.update(width, height, true)
+    }
+
+    override fun pause() = cancelAim()
+
+    override fun hide() {
+        cancelAim()
+        if (Gdx.input.inputProcessor === input) Gdx.input.inputProcessor = null
+    }
+
+    override fun render(delta: Float) {
+        levelRun.update(delta)
+        renderer.draw(levelRun, velocity)
+    }
+
+    override fun dispose() {
+        hide()
+        levelRun.dispose()
+        renderer.dispose()
+    }
+
+    private companion object {
+        const val NO_POINTER = -1
+    }
+}
