@@ -14,6 +14,10 @@ application {
     }
 }
 
+sourceSets.main {
+    resources.srcDir(rootProject.file("assets"))
+}
+
 dependencies {
     implementation(project(":core"))
     implementation(libs.gdx.lwjgl3)

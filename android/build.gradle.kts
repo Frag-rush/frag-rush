@@ -56,6 +56,7 @@ for (abi in nativeAbis) {
 }
 
 android.sourceSets.named("main") {
+    assets.srcDir(rootProject.file("assets"))
     jniLibs.srcDir(layout.buildDirectory.dir("generated/libgdx-natives"))
 }
 
