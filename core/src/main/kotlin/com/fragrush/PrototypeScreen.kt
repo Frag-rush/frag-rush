@@ -8,9 +8,13 @@ import com.badlogic.gdx.utils.viewport.FitViewport
 import ktx.app.KtxScreen
 
 internal class PrototypeScreen(
-    private val levelRun: LevelRun,
+    startLevelIndex: Int,
+    onLevelCompleted: (Int) -> Unit,
+    private val sounds: ShotSounds,
     private val onMenu: () -> Unit,
 ) : KtxScreen {
+    private val effects = ShotEffects()
+    private val levelRun = LevelRun(startLevelIndex, onLevelCompleted, ::showFeedback)
     private val viewport = FitViewport(Arena.WIDTH, Arena.HEIGHT)
     private val renderer = PrototypeRenderer(viewport)
     private val touch = Vector2()
@@ -27,7 +31,7 @@ internal class PrototypeScreen(
                 return true
             }
             if (PrototypeRenderer.restartButton.contains(touch)) {
-                levelRun.restart()
+                restart()
                 return true
             }
             if (!levelRun.canAim || touch.dst2(Arena.ORB_X, Arena.ORB_Y) > 0.9f * 0.9f) {
@@ -64,7 +68,7 @@ internal class PrototypeScreen(
                 Input.Keys.ESCAPE, Input.Keys.BACK -> onMenu()
                 Input.Keys.R -> {
                     cancelAim()
-                    levelRun.restart()
+                    restart()
                 }
                 else -> return false
             }
@@ -86,6 +90,22 @@ internal class PrototypeScreen(
         velocity.setZero()
     }
 
+    private fun restart() {
+        if (levelRun.advancing) return
+        clearFeedback()
+        levelRun.restart()
+    }
+
+    private fun showFeedback(event: ShotEvent) {
+        effects.add(event)
+        sounds.play(event)
+    }
+
+    private fun clearFeedback() {
+        effects.clear()
+        sounds.stop()
+    }
+
     override fun show() {
         Gdx.input.setCatchKey(Input.Keys.BACK, true)
         Gdx.input.inputProcessor = input
@@ -96,16 +116,21 @@ internal class PrototypeScreen(
         viewport.update(width, height, true)
     }
 
-    override fun pause() = cancelAim()
+    override fun pause() {
+        cancelAim()
+        sounds.stop()
+    }
 
     override fun hide() {
         cancelAim()
+        clearFeedback()
         if (Gdx.input.inputProcessor === input) Gdx.input.inputProcessor = null
     }
 
     override fun render(delta: Float) {
+        effects.update(delta)
         levelRun.update(delta)
-        renderer.draw(levelRun, velocity)
+        renderer.draw(levelRun, velocity, effects)
     }
 
     override fun dispose() {

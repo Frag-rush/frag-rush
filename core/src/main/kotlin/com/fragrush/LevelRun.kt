@@ -6,9 +6,10 @@ import com.badlogic.gdx.utils.Disposable
 internal class LevelRun(
     startLevelIndex: Int = 0,
     private val onLevelCompleted: (Int) -> Unit = {},
+    private val onShotEvent: (ShotEvent) -> Unit = {},
 ) : Disposable {
     private var levelIndex = startLevelIndex
-    private var shot = ShotWorld(Arena.levels[levelIndex])
+    private var shot = newShot(levelIndex)
     private var resultTime = 0f
 
     val level get() = Arena.levels[levelIndex]
@@ -29,13 +30,17 @@ internal class LevelRun(
         if (!canAim || velocity.len2() < Arena.MIN_THROW_SPEED_SQUARED) return
         shot.launch(velocity)
         throwsLeft--
+        onShotEvent(ShotEvent(ShotCue.LAUNCH, orbX, orbY))
     }
 
     fun update(delta: Float) {
         when (shotState) {
             ShotState.IN_FLIGHT -> {
                 shot.update(delta)
-                if (shotState == ShotState.HIT) onLevelCompleted(levelIndex)
+                if (shotState == ShotState.HIT) {
+                    onLevelCompleted(levelIndex)
+                    onShotEvent(ShotEvent(ShotCue.RELAY, level.relayX, level.relayY))
+                }
             }
             ShotState.HIT -> {
                 if (advancing && waitForResult(delta, HIT_DELAY)) openLevel(levelIndex + 1)
@@ -63,13 +68,15 @@ internal class LevelRun(
     }
 
     private fun openLevel(index: Int) {
-        val nextShot = ShotWorld(Arena.levels[index])
+        val nextShot = newShot(index)
         shot.dispose()
         shot = nextShot
         levelIndex = index
         resultTime = 0f
         throwsLeft = THROWS_PER_LEVEL
     }
+
+    private fun newShot(index: Int) = ShotWorld(Arena.levels[index], onShotEvent)
 
     private fun resetShot() {
         shot.reset()
