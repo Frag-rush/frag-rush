@@ -1,0 +1,102 @@
+{
+  "level": "Loading Yard",
+  "art_direction": "Sunlit coast, cream concrete and turquoise shutters. Olive protagonist and dark masked opponents with two visor colors.",
+  "filtering": "Linear",
+  "prompt_set": {
+    "backdrop": "Create production-ready BACKGROUND SCENERY for our original landscape cartoon mobile puzzle game Frag Rush. Reference illustration shows approved sunny bright coastal loading yard, keep this time of day, visual tone, muted painted cream and sky-blue colors, coastal city beyond, loading warehouse with faded turquoise roller shutters, pale blue container group far left and breezy blue sky. Create a new clean background that can sit behind independently animated characters and objects. Orthographic side view, horizon about 32 percent from bottom, midground floor thin and pale. Bottom 14 percent is going to be hidden by separately drawn colliding floor tiles. Clear line of sight across the bottom half of the image, background elements smoothly light and low contrast. No people, foreground objects, free-standing crates, UI, text, letters, weapons, flying objects, effects, logos or borders. Do not copy the arrangement of the reference exactly, design original sunny sea-harbor scenery in the same game world. Painted environmental artwork with subtle textured surfaces, 16:9 horizontal edge-to-edge image.",
+    "hero": "Original 2D game character animation sprite sheet for Frag Rush. Use the small olive-clad expressive cartoon operator in the reference illustration as an identity and style guide, especially rounded khaki helmet with amber badge, olive vest, tan sleeves, olive trousers, dark brown boots and brown gloves. Draw exactly FOUR isolated full body poses of this SAME character looking right, orthographic side view with slight visible front. Work in a STRICT evenly spaced 2 by 2 sheet. Every pose aligns to a common boot baseline within its row. Same character bearing, palette, boot size, proportions, body scale and details, painterly colour shading and bold dark fine outlines. Real transparent background around the four cutouts. Top left default ready stance, knees slightly bent, his right empty gloved hand raised near his chest. Top right wound-up pose, throwing arm bent and pulled back behind the helmet with cocked elbow, front shoulder down. Bottom left release pose, right arm extended diagonally up-right, glove open. Bottom right follow-through pose, torso leaning right and throw arm forward and lower, gloved hand open. Movement in silhouette is essential. Both feet visible, distinct never overlapping art across cells, 30px transparent gutters between sprites, no cropped props. The character's hands are empty in all four poses. No projectile or held object, no lettering, labels, frame, background, shading on ground beneath the sprite or logo. This is a ready-to-slice animation pose sheet, not a montage.",
+    "props": "Original game asset sprites for Frag Rush, as part of the sunny light warm coastal loading yard in the supplied concept. Make a very regular 3 columns by 1 row PROPS ATLAS with exactly THREE ISOLATED cutout objects, real fully transparent alpha background, wide clear margins and generous transparent gutters per cell, no shadows outside the cutouts, no lettering. Match the crisp cartoon wood and concrete detail, hand-painted highlights and side view. LEFT cell a single compact warm honey orange breakable wooden shipping crate with distinct chunky cross brace and strong black jagged crack in the middle, rectangular front face. CENTER cell a complete heavy muted teal-grey steel worksite barrier block with reinforced edges, dark grooves and separate pale square bumpers, rectangular front view. RIGHT cell a single wide horizontal section of cream concrete dock walkway viewed straight from the side with a pale bright top edge and quiet rugged face, designed to repeat left and right with matching edges (seam-friendly, no giant vertical border, dark holes or big accents), masonry style. Each object fully contained, on its own geometric horizontal baseline. No characters, weapons, effects, logos, background or other props. Atlas in wide 3:2 landscape format."
+  },
+  "assets": [
+    {
+      "file": "hero-poses.png",
+      "size": [
+        1600,
+        344
+      ],
+      "alpha": true,
+      "source": "Built-in ImageGen, four poses from the approved original concept",
+      "alignment": "400×344 frame, stance centered between boots, matching baseline",
+      "frames": [
+        "ready",
+        "aim",
+        "release",
+        "follow-through"
+      ],
+      "technical_checks_passed": true,
+      "provenance": "Original art generated for Frag Rush."
+    },
+    {
+      "file": "crate.png",
+      "size": [
+        336,
+        312
+      ],
+      "alpha": true,
+      "source": "Built-in ImageGen, sunlit yard props atlas",
+      "alignment": "Feet or lower edge align to the floor",
+      "technical_checks_passed": true,
+      "provenance": "Original art generated for Frag Rush."
+    },
+    {
+      "file": "barrier.png",
+      "size": [
+        352,
+        222
+      ],
+      "alpha": true,
+      "source": "Built-in ImageGen, sunlit yard props atlas",
+      "alignment": "Feet or lower edge align to the floor",
+      "technical_checks_passed": true,
+      "provenance": "Original art generated for Frag Rush."
+    },
+    {
+      "file": "floor.png",
+      "size": [
+        416,
+        161
+      ],
+      "alpha": true,
+      "source": "Built-in ImageGen, sunlit yard props atlas",
+      "alignment": "Feet or lower edge align to the floor",
+      "technical_checks_passed": true,
+      "provenance": "Original art generated for Frag Rush."
+    },
+    {
+      "file": "enemy-blue.png",
+      "size": [
+        320,
+        319
+      ],
+      "alpha": true,
+      "source": "Approved blue-visor variant from original ImageGen enemy sheet",
+      "alignment": "Feet or lower edge align to the floor",
+      "technical_checks_passed": true,
+      "provenance": "Original art generated for Frag Rush."
+    },
+    {
+      "file": "enemy-red.png",
+      "size": [
+        320,
+        306
+      ],
+      "alpha": true,
+      "source": "Approved red-visor variant from original ImageGen enemy sheet",
+      "alignment": "Feet or lower edge align to the floor",
+      "technical_checks_passed": true,
+      "provenance": "Original art generated for Frag Rush."
+    },
+    {
+      "file": "backdrop.jpg",
+      "size": [
+        1280,
+        720
+      ],
+      "alpha": false,
+      "source": "Built-in ImageGen, bright loading yard background",
+      "alignment": "Full 16:9 viewport",
+      "technical_checks_passed": true,
+      "provenance": "Original art generated for Frag Rush."
+    }
+  ]
+}
