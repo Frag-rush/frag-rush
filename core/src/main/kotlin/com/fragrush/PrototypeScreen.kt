@@ -7,8 +7,10 @@ import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.viewport.FitViewport
 import ktx.app.KtxScreen
 
-internal class PrototypeScreen : KtxScreen {
-    private val levelRun = LevelRun()
+internal class PrototypeScreen(
+    private val levelRun: LevelRun,
+    private val onMenu: () -> Unit,
+) : KtxScreen {
     private val viewport = FitViewport(Arena.WIDTH, Arena.HEIGHT)
     private val renderer = PrototypeRenderer(viewport)
     private val touch = Vector2()
@@ -20,6 +22,10 @@ internal class PrototypeScreen : KtxScreen {
         override fun touchDown(screenX: Int, screenY: Int, pointer: Int, button: Int): Boolean {
             if (button != Input.Buttons.LEFT || dragPointer != NO_POINTER) return false
             locate(screenX, screenY)
+            if (PrototypeRenderer.menuButton.contains(touch)) {
+                onMenu()
+                return true
+            }
             if (PrototypeRenderer.restartButton.contains(touch)) {
                 levelRun.restart()
                 return true
@@ -54,9 +60,14 @@ internal class PrototypeScreen : KtxScreen {
         }
 
         override fun keyDown(keycode: Int): Boolean {
-            if (keycode != Input.Keys.R) return false
-            cancelAim()
-            levelRun.restart()
+            when (keycode) {
+                Input.Keys.ESCAPE, Input.Keys.BACK -> onMenu()
+                Input.Keys.R -> {
+                    cancelAim()
+                    levelRun.restart()
+                }
+                else -> return false
+            }
             return true
         }
     }
@@ -76,6 +87,7 @@ internal class PrototypeScreen : KtxScreen {
     }
 
     override fun show() {
+        Gdx.input.setCatchKey(Input.Keys.BACK, true)
         Gdx.input.inputProcessor = input
     }
 

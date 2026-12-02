@@ -26,7 +26,8 @@ internal class PrototypeRenderer(private val viewport: Viewport) : Disposable {
         shapes.projectionMatrix = viewport.camera.combined
         shapes.begin(Filled)
         drawArena(run.level)
-        if (!run.advancing) drawRestartButton()
+        drawButton(menuButton)
+        if (!run.advancing) drawButton(restartButton)
         drawRelay(run.level, run.shotState == ShotState.HIT)
         if (run.canAim) drawAim(velocity)
         drawOrb(run.orbX, run.orbY)
@@ -63,11 +64,11 @@ internal class PrototypeRenderer(private val viewport: Viewport) : Disposable {
         shapes.rect(0.36f, 0.25f, 17.28f, 0.68f)
     }
 
-    private fun drawRestartButton() {
+    private fun drawButton(button: Rectangle) {
         shapes.color = terrain
-        shapes.rect(restartButton.x, restartButton.y, restartButton.width, restartButton.height)
+        shapes.rect(button.x, button.y, button.width, button.height)
         shapes.color = terrainEdge
-        shapes.rect(restartButton.x, restartButton.y, restartButton.width, 0.045f)
+        shapes.rect(button.x, button.y, button.width, 0.045f)
     }
 
     private fun drawRelay(level: Level, active: Boolean) {
@@ -117,8 +118,9 @@ internal class PrototypeRenderer(private val viewport: Viewport) : Disposable {
         font.color = subdued
         font.draw(batch, "Level ${run.levelNumber} / ${run.levelCount}   ${run.level.name}", 37f, 464f)
         font.color = if (run.throwsLeft == 0) accent else bright
-        font.draw(batch, "Throws left: ${run.throwsLeft}", 641f, 495f)
-        if (!run.advancing) drawRestartLabel(run)
+        font.draw(batch, "Throws left: ${run.throwsLeft}", 455f, 495f)
+        drawButtonLabel(menuButton, "Menu")
+        if (!run.advancing) drawButtonLabel(restartButton, restartLabel(run))
         font.color = if (run.shotState == ShotState.HIT) mint else bright
         val message = when (run.shotState) {
             ShotState.READY -> "Drag the orb back and release."
@@ -130,15 +132,16 @@ internal class PrototypeRenderer(private val viewport: Viewport) : Disposable {
         batch.end()
     }
 
-    private fun drawRestartLabel(run: LevelRun) {
-        val label = when {
-            run.complete -> "Play again"
-            run.outOfThrows -> "Retry"
-            else -> "Restart"
-        }
+    private fun restartLabel(run: LevelRun): String = when {
+        run.complete -> "Play again"
+        run.outOfThrows -> "Retry"
+        else -> "Restart"
+    }
+
+    private fun drawButtonLabel(button: Rectangle, text: String) {
         val textScale = 960f / Arena.WIDTH
         font.color = bright
-        font.draw(batch, label, restartButton.x * textScale, 495f, restartButton.width * textScale, Align.center, false)
+        font.draw(batch, text, button.x * textScale, 495f, button.width * textScale, Align.center, false)
     }
 
     override fun dispose() {
@@ -149,6 +152,7 @@ internal class PrototypeRenderer(private val viewport: Viewport) : Disposable {
     }
 
     companion object {
+        val menuButton = Rectangle(11.9f, 8.85f, 2.5f, 0.92f)
         val restartButton = Rectangle(15.05f, 8.85f, 2.33f, 0.92f)
         private val sky = Color.valueOf("0C1729")
         private val grid = Color.valueOf("14233A")
