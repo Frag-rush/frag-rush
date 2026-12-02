@@ -46,9 +46,16 @@ internal class PrototypeRenderer(private val viewport: Viewport) : Disposable {
             }
         }
         effects.draw(shapes)
-        if (run.canAim && (artwork == null || velocity.len2() >= Arena.MIN_THROW_SPEED_SQUARED)) drawAim(velocity)
+        if (run.canAim && (artwork == null || velocity.len2() >= Arena.MIN_THROW_SPEED_SQUARED)) {
+            drawAim(run.level.launchPoint, velocity)
+        }
         if (artwork != null) {
-            if (run.chargeVisible) YardGrenade.draw(shapes, run)
+            if (run.shotState == ShotState.READY) {
+                val angle = if (yardAnimation.aiming) -32f else 17f
+                YardGrenade.drawAt(shapes, yardAnimation.heldPosition, angle)
+            } else if (run.chargeVisible) {
+                YardGrenade.drawFlight(shapes, run)
+            }
             drawHarborHudPanels()
         } else if (run.chargeVisible) {
             drawOrb(run.orbX, run.orbY)
@@ -118,13 +125,13 @@ internal class PrototypeRenderer(private val viewport: Viewport) : Disposable {
         shapes.circle(x, y, 0.075f, 18)
     }
 
-    private fun drawAim(velocity: Vector2) {
+    private fun drawAim(origin: WorldPoint, velocity: Vector2) {
         shapes.color = accent
         if (velocity.len2() >= Arena.MIN_THROW_SPEED_SQUARED) {
             for (index in 1..11) {
                 val t = index * 0.09f
-                val x = Arena.ORB_X + velocity.x * t
-                val y = Arena.ORB_Y + velocity.y * t - Arena.GRAVITY * t * t / 2f
+                val x = origin.x + velocity.x * t
+                val y = origin.y + velocity.y * t - Arena.GRAVITY * t * t / 2f
                 if (y < Arena.FLOOR_TOP || x !in 0f..Arena.WIDTH || y > 8.3f) break
                 shapes.circle(x, y, 0.075f - index * 0.003f, 12)
             }

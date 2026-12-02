@@ -35,9 +35,7 @@ internal class PrototypeScreen(
                 restart()
                 return true
             }
-            if (!levelRun.canAim || touch.dst2(Arena.ORB_X, Arena.ORB_Y) > 0.9f * 0.9f) {
-                return false
-            }
+            if (!canGrabCharge()) return false
             grabOrigin.set(touch)
             velocity.setZero()
             dragPointer = pointer
@@ -84,7 +82,14 @@ internal class PrototypeScreen(
 
     private fun aim(x: Int, y: Int) {
         locate(x, y)
-        velocity.set(grabOrigin).sub(touch).scl(Arena.DRAG_SCALE).limit(Arena.MAX_THROW_SPEED)
+        val dragScale = if (levelRun.level === Arena.harborLock) YardRig.DRAG_SCALE else Arena.DRAG_SCALE
+        velocity.set(grabOrigin).sub(touch).scl(dragScale).limit(Arena.MAX_THROW_SPEED)
+    }
+
+    private fun canGrabCharge(): Boolean {
+        if (!levelRun.canAim) return false
+        val center = if (levelRun.level === Arena.harborLock) yardAnimation.heldPosition else levelRun.level.launchPoint
+        return touch.dst2(center.x, center.y) <= 0.9f * 0.9f
     }
 
     private fun cancelAim() {

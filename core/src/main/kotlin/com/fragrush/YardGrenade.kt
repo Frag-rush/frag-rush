@@ -11,12 +11,16 @@ internal object YardGrenade {
     private val steel = Color.valueOf("D5DCB9")
     private val marker = Color.valueOf("FFC559")
 
-    fun draw(shapes: ShapeRenderer, run: LevelRun) {
+    fun drawFlight(shapes: ShapeRenderer, run: LevelRun) {
         val charge = requireNotNull(run.level.charge)
         val remaining = run.fuseRemaining ?: charge.fuseSeconds
         val angle = (charge.fuseSeconds - remaining) * -410f
-        shapes.translate(run.orbX, run.orbY, 0f)
-        shapes.rotate(0f, 0f, 1f, 17f + angle)
+        drawAt(shapes, WorldPoint(run.orbX, run.orbY), 17f + angle)
+    }
+
+    fun drawAt(shapes: ShapeRenderer, center: WorldPoint, angle: Float) {
+        shapes.translate(center.x, center.y, 0f)
+        shapes.rotate(0f, 0f, 1f, angle)
 
         shapes.color = outline
         shapes.ellipse(-0.25f, -0.28f, 0.50f, 0.55f, 24)

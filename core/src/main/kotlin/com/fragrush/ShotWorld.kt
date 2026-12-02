@@ -181,7 +181,7 @@ internal class ShotWorld(private val level: Level, private val onEvent: (ShotEve
     }
 
     private fun createOrb() = world.body(DynamicBody) {
-        position.set(Arena.ORB_X, Arena.ORB_Y)
+        position.set(level.launchPoint.x, level.launchPoint.y)
         bullet = true
         circle(Arena.ORB_RADIUS) {
             density = 1f
