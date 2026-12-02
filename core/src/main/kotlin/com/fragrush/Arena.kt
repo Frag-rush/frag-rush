@@ -11,6 +11,7 @@ internal class Level(
     val targets: List<RelayTarget>,
     val platforms: List<Platform>,
     val charge: Charge? = null,
+    val launchPoint: WorldPoint = WorldPoint(Arena.ORB_X, Arena.ORB_Y),
 )
 
 internal object Arena {
@@ -30,7 +31,7 @@ internal object Arena {
     private val endWall = Platform(17.6f, FLOOR_TOP, 0.4f, 4.1f)
 
     val harborLock = Level(
-        name = "Harbor Lock",
+        name = "Loading Yard",
         targets = listOf(RelayTarget(10.0f, 1.94f), RelayTarget(13.55f, 1.94f)),
         platforms = listOf(
             floor,
@@ -39,6 +40,7 @@ internal object Arena {
             Platform(15.85f, FLOOR_TOP, 1.3f, 2.35f),
         ),
         charge = Charge(fuseSeconds = 1.65f, radius = 2.65f),
+        launchPoint = YardRig.releasePoint,
     )
 
     val levels = listOf(

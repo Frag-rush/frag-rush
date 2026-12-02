@@ -8,6 +8,7 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType.Filled
 import com.badlogic.gdx.math.Matrix4
+import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.math.Rectangle
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Align
@@ -24,14 +25,14 @@ internal class PrototypeRenderer(private val viewport: Viewport) : Disposable {
     private val textProjection = Matrix4().setToOrtho2D(0f, 0f, 960f, 540f)
     private var harborArt: HarborArt? = null
 
-    fun draw(run: LevelRun, velocity: Vector2, effects: ShotEffects) {
+    fun draw(run: LevelRun, velocity: Vector2, effects: ShotEffects, yardAnimation: YardAnimation) {
         clearScreen(0.021f, 0.036f, 0.065f, 1f)
         viewport.apply()
         val artwork = if (run.level === Arena.harborLock) harborArt ?: HarborArt().also { harborArt = it } else null
         if (artwork != null) {
             batch.projectionMatrix = viewport.camera.combined
             batch.begin()
-            artwork.draw(batch, run)
+            artwork.draw(batch, run, yardAnimation)
             batch.end()
         }
         shapes.projectionMatrix = viewport.camera.combined
@@ -46,18 +47,49 @@ internal class PrototypeRenderer(private val viewport: Viewport) : Disposable {
             }
         }
         effects.draw(shapes)
-        if (run.canAim && (artwork == null || velocity.len2() >= Arena.MIN_THROW_SPEED_SQUARED)) drawAim(velocity)
-        if (artwork != null) drawHarborHudPanels() else if (run.chargeVisible) drawOrb(run.orbX, run.orbY)
+        if (run.canAim && (artwork == null || velocity.len2() >= Arena.MIN_THROW_SPEED_SQUARED)) {
+            drawAim(run.level.launchPoint, velocity)
+        }
+        if (artwork != null) {
+            drawDazedGuards(run.level, yardAnimation)
+            if (run.shotState == ShotState.READY) {
+                val angle = if (yardAnimation.aiming) -32f else 17f
+                YardGrenade.drawAt(shapes, yardAnimation.heldPosition, angle)
+            } else if (run.chargeVisible) {
+                YardGrenade.drawFlight(shapes, run)
+            }
+            drawHarborHudPanels()
+        } else if (run.chargeVisible) {
+            drawOrb(run.orbX, run.orbY)
+        }
         drawButton(menuButton)
         if (!run.advancing) drawButton(restartButton)
         shapes.end()
         Gdx.gl.glDisable(GL20.GL_BLEND)
-        if (artwork != null && run.chargeVisible) {
-            batch.begin()
-            artwork.drawCharge(batch, run)
-            batch.end()
-        }
         drawHud(run)
+    }
+
+    private fun drawDazedGuards(level: Level, animation: YardAnimation) {
+        for ((index, target) in level.targets.withIndex()) {
+            val pose = animation.enemyPose(target, 0f)
+            if (pose.frame != GuardFrame.DAZED) continue
+            val x = target.x + pose.offsetX - 0.20f
+            val y = Arena.FLOOR_TOP + if (index == 0) 1.95f else 1.70f
+            for (star in 0..2) {
+                val angle = animation.elapsed * 215f + star * 120f
+                drawDizzyStar(x + 0.38f * MathUtils.cosDeg(angle), y + 0.12f * MathUtils.sinDeg(angle))
+            }
+        }
+    }
+
+    private fun drawDizzyStar(x: Float, y: Float) {
+        shapes.color = darkAmber
+        shapes.circle(x, y, 0.095f, 12)
+        shapes.color = accent
+        shapes.rectLine(x - 0.10f, y, x + 0.10f, y, 0.038f)
+        shapes.rectLine(x, y - 0.10f, x, y + 0.10f, 0.042f)
+        shapes.color = bright
+        shapes.circle(x, y, 0.038f, 10)
     }
 
     private fun drawHarborHudPanels() {
@@ -118,13 +150,13 @@ internal class PrototypeRenderer(private val viewport: Viewport) : Disposable {
         shapes.circle(x, y, 0.075f, 18)
     }
 
-    private fun drawAim(velocity: Vector2) {
+    private fun drawAim(origin: WorldPoint, velocity: Vector2) {
         shapes.color = accent
         if (velocity.len2() >= Arena.MIN_THROW_SPEED_SQUARED) {
             for (index in 1..11) {
                 val t = index * 0.09f
-                val x = Arena.ORB_X + velocity.x * t
-                val y = Arena.ORB_Y + velocity.y * t - Arena.GRAVITY * t * t / 2f
+                val x = origin.x + velocity.x * t
+                val y = origin.y + velocity.y * t - Arena.GRAVITY * t * t / 2f
                 if (y < Arena.FLOOR_TOP || x !in 0f..Arena.WIDTH || y > 8.3f) break
                 shapes.circle(x, y, 0.075f - index * 0.003f, 12)
             }
@@ -166,14 +198,14 @@ internal class PrototypeRenderer(private val viewport: Viewport) : Disposable {
     }
 
     private fun chargeStatus(run: LevelRun): String {
-        val remaining = "Relays: ${run.targetsRemaining}/${run.level.targets.size}"
+        val remaining = "Targets: ${run.targetsRemaining}/${run.level.targets.size}"
         return when (run.shotState) {
-            ShotState.READY -> "$remaining   |   Break the amber cover to expose the far relay."
+            ShotState.READY -> "$remaining   |   Break the wooden crate to expose the second guard."
             ShotState.IN_FLIGHT -> {
                 val seconds = ceil((run.fuseRemaining ?: 0f) * 10f) / 10f
                 "$remaining   |   Fuse: ${seconds}s"
             }
-            ShotState.HIT -> "Dock secured. All relays disabled!"
+            ShotState.HIT -> "Yard secured. All targets down!"
             ShotState.MISSED -> if (run.outOfThrows) "$remaining   |   Out of throws. Retry this level."
             else "$remaining   |   Next charge..."
         }
@@ -209,6 +241,7 @@ internal class PrototypeRenderer(private val viewport: Viewport) : Disposable {
         private val terrainEdge = Color.valueOf("52718B")
         private val statusBar = Color.valueOf("111F34")
         private val accent = Color.valueOf("FFAE5C")
+        private val darkAmber = Color.valueOf("9C6821")
         private val relayBlue = Color.valueOf("48C7F4")
         private val mint = Color.valueOf("62E6A7")
         private val bright = Color.valueOf("F2F7FC")
