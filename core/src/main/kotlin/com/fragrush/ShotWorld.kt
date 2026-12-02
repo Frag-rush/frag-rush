@@ -1,6 +1,7 @@
 package com.fragrush
 
 import com.badlogic.gdx.math.Vector2
+import com.badlogic.gdx.physics.box2d.Body
 import com.badlogic.gdx.physics.box2d.BodyDef.BodyType.DynamicBody
 import com.badlogic.gdx.physics.box2d.Contact
 import com.badlogic.gdx.physics.box2d.ContactImpulse
@@ -14,12 +15,19 @@ import ktx.box2d.createWorld
 
 internal enum class ShotState { READY, IN_FLIGHT, HIT, MISSED }
 
-internal class ShotWorld(level: Level, private val onBounce: (ShotEvent) -> Unit = {}) : Disposable {
+internal class ShotWorld(private val level: Level, private val onEvent: (ShotEvent) -> Unit = {}) : Disposable {
     private val world = createWorld(Vector2(0f, -Arena.GRAVITY))
-    private val relay = world.body {
-        position.set(level.relayX, level.relayY)
-        circle(Arena.RELAY_RADIUS) { isSensor = true }
+    private val contactRelay = if (level.charge == null) {
+        val target = level.targets.single()
+        world.body {
+            position.set(target.x, target.y)
+            circle(Arena.RELAY_RADIUS) { isSensor = true }
+        }
+    } else {
+        null
     }
+    private val terrain = level.platforms.associateWith(::createPlatform).toMutableMap()
+    private val activeRelays = level.targets.toMutableSet()
     private var orb = createOrb()
     private var touchedRelay = false
     private var accumulator = 0f
@@ -31,20 +39,17 @@ internal class ShotWorld(level: Level, private val onBounce: (ShotEvent) -> Unit
         private set
     val orbX get() = orb.position.x
     val orbY get() = orb.position.y
+    val fuseRemaining get() = level.charge?.let { (it.fuseSeconds - flightTime).coerceAtLeast(0f) }
+    val targetsRemaining get() = activeRelays.size
+
+    fun isTargetActive(target: RelayTarget): Boolean = target in activeRelays
+
+    fun isPlatformIntact(platform: Platform): Boolean = platform in terrain
 
     init {
-        for (platform in level.platforms) {
-            world.body {
-                position.set(platform.x + platform.width / 2f, platform.y + platform.height / 2f)
-                box(platform.width, platform.height) {
-                    friction = 0.4f
-                    restitution = 0.38f
-                }
-            }
-        }
         world.setContactListener(object : ContactListener {
             override fun beginContact(contact: Contact) {
-                if (contact.fixtureA.body === relay || contact.fixtureB.body === relay) {
+                if (contactRelay != null && (contact.fixtureA.body === contactRelay || contact.fixtureB.body === contactRelay)) {
                     touchedRelay = true
                 }
             }
@@ -87,22 +92,81 @@ internal class ShotWorld(level: Level, private val onBounce: (ShotEvent) -> Unit
             world.step(STEP, 6, 2)
             accumulator -= STEP
             flightTime += STEP
-            state = when {
-                touchedRelay -> ShotState.HIT
-                !orb.isAwake || flightTime >= 6f || orbX !in -1f..(Arena.WIDTH + 1f) || orbY < -1f ->
-                    ShotState.MISSED
-                else -> ShotState.IN_FLIGHT
-            }
+            state = resolveStep()
             emitBounce()
         }
+    }
+
+    private fun resolveStep(): ShotState {
+        if (orbX !in -1f..(Arena.WIDTH + 1f) || orbY < -1f) return ShotState.MISSED
+        val charge = level.charge
+        if (charge != null) {
+            return if (flightTime >= charge.fuseSeconds) detonate(charge) else ShotState.IN_FLIGHT
+        }
+        if (touchedRelay) return ShotState.HIT
+        return if (!orb.isAwake || flightTime >= 6f) ShotState.MISSED else ShotState.IN_FLIGHT
+    }
+
+    private fun detonate(charge: Charge): ShotState {
+        val origin = orb.position.cpy()
+        val radiusSquared = charge.radius * charge.radius
+        // Decide what the wave reaches before removing any cover hit by the same pulse.
+        val reached = activeRelays.filter {
+            origin.dst2(it.x, it.y) <= radiusSquared && clearLine(origin, Vector2(it.x, it.y))
+        }
+        val broken = terrain.filter { (platform, body) ->
+            platform.breakable && reachesCover(origin, platform, body, radiusSquared)
+        }
+
+        onEvent(ShotEvent(ShotCue.BLAST, origin.x, origin.y))
+        for (target in reached) {
+            activeRelays.remove(target)
+            onEvent(ShotEvent(ShotCue.RELAY, target.x, target.y))
+        }
+        for ((platform, body) in broken) {
+            world.destroyBody(body)
+            terrain.remove(platform)
+        }
+        return if (activeRelays.isEmpty()) ShotState.HIT else ShotState.MISSED
+    }
+
+    private fun reachesCover(origin: Vector2, platform: Platform, body: Body, radiusSquared: Float): Boolean {
+        val nearest = Vector2(
+            origin.x.coerceIn(platform.x, platform.x + platform.width),
+            origin.y.coerceIn(platform.y, platform.y + platform.height),
+        )
+        return origin.dst2(nearest) <= radiusSquared && clearLine(origin, nearest, ignored = body)
+    }
+
+    private fun clearLine(origin: Vector2, destination: Vector2, ignored: Body? = null): Boolean {
+        if (origin == destination) return true
+        var blocked = false
+        world.rayCast({ fixture, _, _, _ ->
+            val body = fixture.body
+            if (fixture.isSensor || body === orb || body === ignored) {
+                -1f
+            } else {
+                blocked = true
+                0f
+            }
+        }, origin, destination)
+        return !blocked
     }
 
     private fun emitBounce() {
         val bounce = pendingBounce ?: return
         pendingBounce = null
-        if (state == ShotState.HIT) return
+        if (state == ShotState.HIT || (level.charge != null && state != ShotState.IN_FLIGHT)) return
         nextBounceTime = flightTime + BOUNCE_INTERVAL
-        onBounce(bounce)
+        onEvent(bounce)
+    }
+
+    private fun createPlatform(platform: Platform): Body = world.body {
+        position.set(platform.x + platform.width / 2f, platform.y + platform.height / 2f)
+        box(platform.width, platform.height) {
+            friction = 0.4f
+            restitution = 0.38f
+        }
     }
 
     fun reset() {

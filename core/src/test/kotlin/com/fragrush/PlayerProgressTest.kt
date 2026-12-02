@@ -42,6 +42,12 @@ class PlayerProgressTest {
         assertEquals(2, PlayerProgress(preferences()).completedCount)
 
         restored.recordCompletion(2)
+        val trainingComplete = PlayerProgress(preferences())
+        assertFalse(trainingComplete.allCleared)
+        assertEquals(3, trainingComplete.continueLevelIndex)
+        assertTrue(trainingComplete.canPlay(3))
+
+        trainingComplete.recordCompletion(3)
         val finished = PlayerProgress(preferences())
         assertTrue(finished.allCleared)
         assertEquals(0, finished.continueLevelIndex)

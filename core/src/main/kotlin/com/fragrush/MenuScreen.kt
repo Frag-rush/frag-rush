@@ -72,7 +72,7 @@ internal class MenuScreen(
             else -> "Continue"
         }
         layout.add(Label("FRAG RUSH", Label.LabelStyle(titleFont, white))).left().padTop(50f).row()
-        val progressLabel = "${progress.completedCount} / ${Arena.levels.size} relays online"
+        val progressLabel = "${progress.completedCount} / ${Arena.levels.size} levels cleared"
         layout.add(Label(progressLabel, Label.LabelStyle(bodyFont, pale))).left().padTop(10f).row()
         layout.add(button(playLabel, primaryStyle) { openLevel(progress.continueLevelIndex) })
             .size(288f, 64f).left().padTop(42f).row()
@@ -85,6 +85,7 @@ internal class MenuScreen(
         Gdx.input.setCatchKey(Input.Keys.BACK, true)
         layout.add(Label("SELECT LEVEL", Label.LabelStyle(titleFont, white)))
             .colspan(Arena.levels.size).left().padTop(24f).padBottom(32f).row()
+        val cardWidth = minOf(260f, (848f - 16f * Arena.levels.lastIndex) / Arena.levels.size)
         for ((index, level) in Arena.levels.withIndex()) {
             val cleared = index < progress.completedCount
             val available = progress.canPlay(index)
@@ -101,7 +102,7 @@ internal class MenuScreen(
             val card = button("${index + 1}\n${level.name}\n$status", style) { openLevel(index) }
             card.isDisabled = !available
             val rightGap = if (index == Arena.levels.lastIndex) 0f else 16f
-            layout.add(card).width(260f).height(150f).padRight(rightGap)
+            layout.add(card).width(cardWidth).height(150f).padRight(rightGap)
         }
         layout.row()
         layout.add(button("Back", secondaryStyle, ::showHome)).size(176f, 56f).left().padTop(30f)

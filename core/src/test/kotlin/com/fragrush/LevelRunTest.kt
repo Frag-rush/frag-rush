@@ -24,7 +24,7 @@ class LevelRunTest {
     }
 
     @Test
-    fun allThreeLayoutsCanBeSolvedAndThenReplayed() {
+    fun allTrainingLayoutsCanBeSolvedAndLeadToHarbor() {
         for ((index, velocity) in winningThrows.withIndex()) {
             assertEquals(index + 1, run.levelNumber)
             assertEquals(3, run.throwsLeft)
@@ -33,16 +33,10 @@ class LevelRunTest {
             updateUntil { run.shotState == ShotState.HIT }
             assertEquals(index + 1, run.levelNumber)
 
-            if (index < winningThrows.lastIndex) {
-                updateUntil { run.levelNumber == index + 2 }
-            }
+            updateUntil { run.levelNumber == index + 2 }
         }
 
-        assertTrue(run.complete)
-        repeat(120) { run.update(FRAME) }
-        assertEquals(3, run.levelNumber)
-        run.restart()
-        assertEquals(1, run.levelNumber)
+        assertEquals(Arena.harborLock, run.level)
         assertEquals(3, run.throwsLeft)
         assertTrue(run.canAim)
     }
@@ -120,8 +114,9 @@ class LevelRunTest {
         updateUntil { run.levelNumber == 2 }
 
         assertEquals(listOf(ShotCue.LAUNCH, ShotCue.RELAY), events.map { it.cue })
-        assertEquals(Arena.levels.first().relayX, events.last().x, 0f)
-        assertEquals(Arena.levels.first().relayY, events.last().y, 0f)
+        val target = Arena.levels.first().targets.single()
+        assertEquals(target.x, events.last().x, 0f)
+        assertEquals(target.y, events.last().y, 0f)
     }
 
     private fun updateUntil(condition: () -> Boolean) {
