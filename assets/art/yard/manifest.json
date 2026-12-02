@@ -5,7 +5,8 @@
   "prompt_set": {
     "backdrop": "Create production-ready BACKGROUND SCENERY for our original landscape cartoon mobile puzzle game Frag Rush. Reference illustration shows approved sunny bright coastal loading yard, keep this time of day, visual tone, muted painted cream and sky-blue colors, coastal city beyond, loading warehouse with faded turquoise roller shutters, pale blue container group far left and breezy blue sky. Create a new clean background that can sit behind independently animated characters and objects. Orthographic side view, horizon about 32 percent from bottom, midground floor thin and pale. Bottom 14 percent is going to be hidden by separately drawn colliding floor tiles. Clear line of sight across the bottom half of the image, background elements smoothly light and low contrast. No people, foreground objects, free-standing crates, UI, text, letters, weapons, flying objects, effects, logos or borders. Do not copy the arrangement of the reference exactly, design original sunny sea-harbor scenery in the same game world. Painted environmental artwork with subtle textured surfaces, 16:9 horizontal edge-to-edge image.",
     "hero": "Original 2D game character animation sprite sheet for Frag Rush. Use the small olive-clad expressive cartoon operator in the reference illustration as an identity and style guide, especially rounded khaki helmet with amber badge, olive vest, tan sleeves, olive trousers, dark brown boots and brown gloves. Draw exactly FOUR isolated full body poses of this SAME character looking right, orthographic side view with slight visible front. Work in a STRICT evenly spaced 2 by 2 sheet. Every pose aligns to a common boot baseline within its row. Same character bearing, palette, boot size, proportions, body scale and details, painterly colour shading and bold dark fine outlines. Real transparent background around the four cutouts. Top left default ready stance, knees slightly bent, his right empty gloved hand raised near his chest. Top right wound-up pose, throwing arm bent and pulled back behind the helmet with cocked elbow, front shoulder down. Bottom left release pose, right arm extended diagonally up-right, glove open. Bottom right follow-through pose, torso leaning right and throw arm forward and lower, gloved hand open. Movement in silhouette is essential. Both feet visible, distinct never overlapping art across cells, 30px transparent gutters between sprites, no cropped props. The character's hands are empty in all four poses. No projectile or held object, no lettering, labels, frame, background, shading on ground beneath the sprite or logo. This is a ready-to-slice animation pose sheet, not a montage.",
-    "props": "Original game asset sprites for Frag Rush, as part of the sunny light warm coastal loading yard in the supplied concept. Make a very regular 3 columns by 1 row PROPS ATLAS with exactly THREE ISOLATED cutout objects, real fully transparent alpha background, wide clear margins and generous transparent gutters per cell, no shadows outside the cutouts, no lettering. Match the crisp cartoon wood and concrete detail, hand-painted highlights and side view. LEFT cell a single compact warm honey orange breakable wooden shipping crate with distinct chunky cross brace and strong black jagged crack in the middle, rectangular front face. CENTER cell a complete heavy muted teal-grey steel worksite barrier block with reinforced edges, dark grooves and separate pale square bumpers, rectangular front view. RIGHT cell a single wide horizontal section of cream concrete dock walkway viewed straight from the side with a pale bright top edge and quiet rugged face, designed to repeat left and right with matching edges (seam-friendly, no giant vertical border, dark holes or big accents), masonry style. Each object fully contained, on its own geometric horizontal baseline. No characters, weapons, effects, logos, background or other props. Atlas in wide 3:2 landscape format."
+    "props": "Original game asset sprites for Frag Rush, as part of the sunny light warm coastal loading yard in the supplied concept. Make a very regular 3 columns by 1 row PROPS ATLAS with exactly THREE ISOLATED cutout objects, real fully transparent alpha background, wide clear margins and generous transparent gutters per cell, no shadows outside the cutouts, no lettering. Match the crisp cartoon wood and concrete detail, hand-painted highlights and side view. LEFT cell a single compact warm honey orange breakable wooden shipping crate with distinct chunky cross brace and strong black jagged crack in the middle, rectangular front face. CENTER cell a complete heavy muted teal-grey steel worksite barrier block with reinforced edges, dark grooves and separate pale square bumpers, rectangular front view. RIGHT cell a single wide horizontal section of cream concrete dock walkway viewed straight from the side with a pale bright top edge and quiet rugged face, designed to repeat left and right with matching edges (seam-friendly, no giant vertical border, dark holes or big accents), masonry style. Each object fully contained, on its own geometric horizontal baseline. No characters, weapons, effects, logos, background or other props. Atlas in wide 3:2 landscape format.",
+    "ambience": "Create one clean four-cell 2×2 transparent atlas of small background motion sprites for the shown original sunny coastal cartoon loading yard. Style reference only, painted cream edges, soft blue shadows, muted bright colors. Top left one elongated very wispy white cloud cluster with mostly feathered edges, horizontal, no surrounding sky. Top right one small white gull with blue-grey wing tips in side profile flying right, wings angled up. Bottom left the SAME gull, same size, profile and body location with wings angled down. Bottom right three very short pale horizontal water reflections, low contrast and slightly tapered. No objects outside each cell. True fully transparent negative space and generous clean spacing between cells. No text, logo, border or scenery. The visual weight is much lighter than main gameplay sprites, asset cutouts only."
   },
   "assets": [
     {
@@ -95,6 +96,42 @@
       "alpha": false,
       "source": "Built-in ImageGen, bright loading yard background",
       "alignment": "Full 16:9 viewport",
+      "technical_checks_passed": true,
+      "provenance": "Original art generated for Frag Rush."
+    },
+    {
+      "file": "ambient-cloud.png",
+      "size": [
+        448,
+        104
+      ],
+      "alpha": true,
+      "source": "Built-in ImageGen, transparent background motion atlas",
+      "alignment": "Light cloud banks drift at different speeds",
+      "technical_checks_passed": true,
+      "provenance": "Original art generated for Frag Rush."
+    },
+    {
+      "file": "ambient-glint.png",
+      "size": [
+        256,
+        58
+      ],
+      "alpha": true,
+      "source": "Built-in ImageGen, transparent background motion atlas",
+      "alignment": "Reflections shimmer over the sea",
+      "technical_checks_passed": true,
+      "provenance": "Original art generated for Frag Rush."
+    },
+    {
+      "file": "ambient-gull.png",
+      "size": [
+        448,
+        224
+      ],
+      "alpha": true,
+      "source": "Built-in ImageGen, transparent background motion atlas",
+      "alignment": "224×224 frames, wings up and down align at the gull body",
       "technical_checks_passed": true,
       "provenance": "Original art generated for Frag Rush."
     }
