@@ -1,0 +1,65 @@
+package com.fragrush
+
+import com.badlogic.gdx.backends.headless.HeadlessPreferences
+import com.badlogic.gdx.files.FileHandle
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import java.io.File
+
+class PlayerProgressTest {
+    @get:Rule
+    val temporaryFolder = TemporaryFolder()
+
+    @Test
+    fun freshProfileOnlyAllowsLevelOne() {
+        val progress = PlayerProgress(preferences())
+
+        assertEquals(0, progress.continueLevelIndex)
+        assertTrue(progress.canPlay(0))
+        assertFalse(progress.canPlay(1))
+        assertFalse(progress.canPlay(-1))
+        assertFalse(progress.canPlay(Arena.levels.size))
+    }
+
+    @Test
+    fun reopeningPreferencesRestoresProgressAndReplaysKeepIt() {
+        val progress = PlayerProgress(preferences())
+        progress.recordCompletion(0)
+        progress.recordCompletion(2)
+
+        val restored = PlayerProgress(preferences())
+        assertEquals(1, restored.completedCount)
+        assertEquals(1, restored.continueLevelIndex)
+        assertTrue(restored.canPlay(1))
+        assertFalse(restored.canPlay(2))
+
+        restored.recordCompletion(1)
+        restored.recordCompletion(0)
+        assertEquals(2, PlayerProgress(preferences()).completedCount)
+
+        restored.recordCompletion(2)
+        val finished = PlayerProgress(preferences())
+        assertTrue(finished.allCleared)
+        assertEquals(0, finished.continueLevelIndex)
+        assertTrue(Arena.levels.indices.all(finished::canPlay))
+    }
+
+    @Test
+    fun invalidSavedValuesDoNotBreakTheMenu() {
+        val storage = preferences()
+        storage.putString("completedLevels", "invalid").flush()
+        assertEquals(0, PlayerProgress(preferences()).completedCount)
+
+        storage.putInteger("completedLevels", -1).flush()
+        assertEquals(0, PlayerProgress(preferences()).completedCount)
+
+        storage.putInteger("completedLevels", Int.MAX_VALUE).flush()
+        assertEquals(Arena.levels.size, PlayerProgress(preferences()).completedCount)
+    }
+
+    private fun preferences() = HeadlessPreferences(FileHandle(File(temporaryFolder.root, "progress")))
+}

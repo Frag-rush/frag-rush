@@ -12,6 +12,7 @@ gdx-box2d-platform = { module = "com.badlogicgames.gdx:gdx-box2d-platform", vers
 gdx-platform = { module = "com.badlogicgames.gdx:gdx-platform", version.ref = "gdx" }
 gdx-lwjgl3 = { module = "com.badlogicgames.gdx:gdx-backend-lwjgl3", version.ref = "gdx" }
 gdx-android = { module = "com.badlogicgames.gdx:gdx-backend-android", version.ref = "gdx" }
+gdx-headless = { module = "com.badlogicgames.gdx:gdx-backend-headless", version.ref = "gdx" }
 ktx-app = { module = "io.github.libktx:ktx-app", version.ref = "ktx" }
 ktx-box2d = { module = "io.github.libktx:ktx-box2d", version.ref = "ktx" }
 junit = { module = "junit:junit", version.ref = "junit" }

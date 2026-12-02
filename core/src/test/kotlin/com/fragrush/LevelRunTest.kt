@@ -87,6 +87,23 @@ class LevelRunTest {
         assertEquals(3, run.throwsLeft)
     }
 
+    @Test
+    fun selectedLevelReportsOneCompletionBeforeAdvancing() {
+        val completed = mutableListOf<Int>()
+        val selectedRun = LevelRun(startLevelIndex = 1, onLevelCompleted = { completed.add(it) })
+        run.dispose()
+        run = selectedRun
+        assertEquals(2, run.levelNumber)
+
+        run.launch(winningThrows[1])
+        updateUntil { run.shotState == ShotState.HIT }
+        assertEquals(2, run.levelNumber)
+        assertEquals(listOf(1), completed)
+
+        updateUntil { run.levelNumber == 3 }
+        assertEquals(listOf(1), completed)
+    }
+
     private fun updateUntil(condition: () -> Boolean) {
         repeat(480) {
             run.update(FRAME)
