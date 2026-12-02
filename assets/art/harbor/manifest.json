@@ -1,0 +1,99 @@
+{
+  "level": "Harbor Lock",
+  "art_direction": "Orthographic side view of a painted hydroelectric harbor at blue hour. Amber marks the charge and breakable cover. Teal marks active relays. Rear scenery is low contrast.",
+  "viewport_world_units": [
+    18,
+    10.125
+  ],
+  "filtering": "Linear",
+  "prompt_set": {
+    "sheet": "Original art for Frag Rush, an independent cartoon side-view mobile physics puzzle. Maritime hydroelectric maintenance station at blue hour, chunky asymmetric shapes, crisp silhouette, selective dark ink edges, painted textured surfaces, teal instrument lights and amber safety markers, indigo shadow and cool cold-blue indirect light. Orthographic profile, grounded, playful and mechanically readable at tiny phone sizes. Entirely original industrial fiction. No copied videogame assets, characters, logos, text, letters, labels, frame or watermark. Create one landscape production sprite atlas on true transparent alpha, with precisely six ISOLATED cutouts in an evenly spaced 3-column by 2-row grid. Each item must stay entirely inside its cell, generous transparent separation, occupy most of its own cell, no drop shadows outside each silhouette, no decorations in gutters. Top left: friendly squat human dock engineer in a mustard hooded padded sea jacket, teal earmuffs, chunky brown gloves and boots, leaning sideways and looking to the right, one arm extended to the right. Top middle: horizontally oriented heavy blue-grey corrugated steel cover block, rectangular front face with rounded rim and small amber corner bolts, no projecting appendages. Top right: clear rectangular pale amber brittle barrier packing crate, strong broad front face with visible jagged cracks and cross braces, two subtle glowing orange corner tabs, exactly rectangular silhouette. Bottom left: original small recruit relay station target, circular teal glass eye set in a chunky dark navy shell, stout two-foot base, front as visible in a game side view, distinctly bright teal center. Bottom middle: ONE round amber fictional capacitor orb, chunky dark ring and single gold luminous amber eye, clean circular silhouette. Bottom right: horizontally oriented heavy industrial steel floor deck tile, uninterrupted edge-to-edge surface piece, deep blue greys and small top rim wear, straightforward profile with front fascia. Each object exactly one per cell. Sprite atlas only, no scenery or backgrounds.",
+    "backdrop": "Original art for Frag Rush, an independent cartoon side-view mobile physics puzzle. Maritime hydroelectric maintenance station at blue hour, chunky asymmetric shapes, crisp silhouette, selective dark ink edges, painted textured surfaces, teal instrument lights and amber safety markers, indigo shadow and cool cold-blue indirect light. Orthographic profile, grounded, playful and mechanically readable at tiny phone sizes. Entirely original industrial fiction. No copied videogame assets, characters, logos, text, letters, labels, frame or watermark. Create a clean widescreen 16:9 horizontal scene backdrop only: a hand-painted blue-hour hydroelectric harbor with distant massive lock gates at far left, a low bridge silhouette along the water, a compact utility warehouse in distance to right, layered navy mist and cold clouds. Lower band shows subdued water or shadow, not foreground platforms. The middle and lower middle must be dark cool low-contrast shapes so foreground physics objects remain readable, bright amber use reserved for tiny distant windows at the extreme edges, airy subtle lighting toward upper center, professional illustrated indie-game landscape. No foreground gameplay obstacles, no people, no readable markings. Render edge to edge, no border. This will sit behind separately rendered playable elements."
+  },
+  "assets": [
+    {
+      "file": "engineer.png",
+      "size": [
+        320,
+        303
+      ],
+      "alpha": true,
+      "placement": "Boots align with the deck",
+      "source": "Built-in ImageGen, transparent 3×2 sprite sheet",
+      "technical_checks_passed": true,
+      "provenance": "Original artwork generated for Frag Rush. No source game artwork was supplied."
+    },
+    {
+      "file": "steel.png",
+      "size": [
+        352,
+        236
+      ],
+      "alpha": true,
+      "placement": "Bounds match a solid platform",
+      "source": "Built-in ImageGen, transparent 3×2 sprite sheet",
+      "technical_checks_passed": true,
+      "provenance": "Original artwork generated for Frag Rush. No source game artwork was supplied."
+    },
+    {
+      "file": "cover.png",
+      "size": [
+        352,
+        243
+      ],
+      "alpha": true,
+      "placement": "Bounds match the brittle cargo",
+      "source": "Built-in ImageGen, transparent 3×2 sprite sheet",
+      "technical_checks_passed": true,
+      "provenance": "Original artwork generated for Frag Rush. No source game artwork was supplied."
+    },
+    {
+      "file": "relay.png",
+      "size": [
+        250,
+        256
+      ],
+      "alpha": true,
+      "placement": "The lens aligns with the target center",
+      "source": "Built-in ImageGen, transparent 3×2 sprite sheet",
+      "technical_checks_passed": true,
+      "provenance": "Original artwork generated for Frag Rush. No source game artwork was supplied."
+    },
+    {
+      "file": "charge.png",
+      "size": [
+        159,
+        160
+      ],
+      "alpha": true,
+      "placement": "Center aligns with the Box2D circle",
+      "source": "Built-in ImageGen, transparent 3×2 sprite sheet",
+      "technical_checks_passed": true,
+      "provenance": "Original artwork generated for Frag Rush. No source game artwork was supplied."
+    },
+    {
+      "file": "deck.png",
+      "size": [
+        400,
+        148
+      ],
+      "alpha": true,
+      "placement": "Upper edge aligns with the floor surface",
+      "source": "Built-in ImageGen, transparent 3×2 sprite sheet",
+      "technical_checks_passed": true,
+      "provenance": "Original artwork generated for Frag Rush. No source game artwork was supplied."
+    },
+    {
+      "file": "backdrop.jpg",
+      "size": [
+        1280,
+        720
+      ],
+      "alpha": false,
+      "placement": "Full 16:9 viewport",
+      "source": "Built-in ImageGen, harbor landscape",
+      "technical_checks_passed": true,
+      "provenance": "Original artwork generated for Frag Rush. No source game artwork was supplied."
+    }
+  ]
+}
