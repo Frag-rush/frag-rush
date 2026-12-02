@@ -1,6 +1,8 @@
 package com.fragrush
 
+import com.badlogic.gdx.Gdx
 import com.badlogic.gdx.graphics.Color
+import com.badlogic.gdx.graphics.GL20
 import com.badlogic.gdx.graphics.g2d.BitmapFont
 import com.badlogic.gdx.graphics.g2d.SpriteBatch
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer
@@ -20,18 +22,22 @@ internal class PrototypeRenderer(private val viewport: Viewport) : Disposable {
     private val font = BitmapFont().apply { data.setScale(1.35f) }
     private val textProjection = Matrix4().setToOrtho2D(0f, 0f, 960f, 540f)
 
-    fun draw(run: LevelRun, velocity: Vector2) {
+    fun draw(run: LevelRun, velocity: Vector2, effects: ShotEffects) {
         clearScreen(0.021f, 0.036f, 0.065f, 1f)
         viewport.apply()
         shapes.projectionMatrix = viewport.camera.combined
+        Gdx.gl.glEnable(GL20.GL_BLEND)
+        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA)
         shapes.begin(Filled)
         drawArena(run.level)
-        drawButton(menuButton)
-        if (!run.advancing) drawButton(restartButton)
         drawRelay(run.level, run.shotState == ShotState.HIT)
+        effects.draw(shapes)
         if (run.canAim) drawAim(velocity)
         drawOrb(run.orbX, run.orbY)
+        drawButton(menuButton)
+        if (!run.advancing) drawButton(restartButton)
         shapes.end()
+        Gdx.gl.glDisable(GL20.GL_BLEND)
         drawHud(run)
     }
 

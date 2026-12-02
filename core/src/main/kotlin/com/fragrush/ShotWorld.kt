@@ -14,7 +14,7 @@ import ktx.box2d.createWorld
 
 internal enum class ShotState { READY, IN_FLIGHT, HIT, MISSED }
 
-internal class ShotWorld(level: Level) : Disposable {
+internal class ShotWorld(level: Level, private val onBounce: (ShotEvent) -> Unit = {}) : Disposable {
     private val world = createWorld(Vector2(0f, -Arena.GRAVITY))
     private val relay = world.body {
         position.set(level.relayX, level.relayY)
@@ -24,6 +24,8 @@ internal class ShotWorld(level: Level) : Disposable {
     private var touchedRelay = false
     private var accumulator = 0f
     private var flightTime = 0f
+    private var nextBounceTime = 0f
+    private var pendingBounce: ShotEvent? = null
 
     var state = ShotState.READY
         private set
@@ -49,8 +51,27 @@ internal class ShotWorld(level: Level) : Disposable {
 
             override fun endContact(contact: Contact) = Unit
             override fun preSolve(contact: Contact, oldManifold: Manifold) = Unit
-            override fun postSolve(contact: Contact, impulse: ContactImpulse) = Unit
+            override fun postSolve(contact: Contact, impulse: ContactImpulse) = captureBounce(contact)
         })
+    }
+
+    private fun captureBounce(contact: Contact) {
+        if (flightTime < nextBounceTime) return
+        val outward = when {
+            contact.fixtureA.body === orb -> -1f
+            contact.fixtureB.body === orb -> 1f
+            else -> return
+        }
+        val manifold = contact.worldManifold
+        if (manifold.numberOfContactPoints == 0) return
+        val rebound = orb.linearVelocity.dot(manifold.normal) * outward
+        if (rebound < MIN_REBOUND_SPEED) return
+
+        val position = manifold.points[0]
+        val strength = (rebound / STRONG_REBOUND_SPEED).coerceIn(0f, 1f)
+        if (strength > (pendingBounce?.strength ?: 0f)) {
+            pendingBounce = ShotEvent(ShotCue.BOUNCE, position.x, position.y, strength)
+        }
     }
 
     fun launch(velocity: Vector2) {
@@ -72,7 +93,16 @@ internal class ShotWorld(level: Level) : Disposable {
                     ShotState.MISSED
                 else -> ShotState.IN_FLIGHT
             }
+            emitBounce()
         }
+    }
+
+    private fun emitBounce() {
+        val bounce = pendingBounce ?: return
+        pendingBounce = null
+        if (state == ShotState.HIT) return
+        nextBounceTime = flightTime + BOUNCE_INTERVAL
+        onBounce(bounce)
     }
 
     fun reset() {
@@ -81,6 +111,8 @@ internal class ShotWorld(level: Level) : Disposable {
         touchedRelay = false
         accumulator = 0f
         flightTime = 0f
+        nextBounceTime = 0f
+        pendingBounce = null
         state = ShotState.READY
     }
 
@@ -98,5 +130,8 @@ internal class ShotWorld(level: Level) : Disposable {
 
     private companion object {
         const val STEP = 1f / 60f
+        const val MIN_REBOUND_SPEED = 0.65f
+        const val STRONG_REBOUND_SPEED = 4f
+        const val BOUNCE_INTERVAL = 0.11f
     }
 }

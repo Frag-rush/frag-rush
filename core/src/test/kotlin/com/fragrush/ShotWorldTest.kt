@@ -10,11 +10,12 @@ import org.junit.Test
 
 class ShotWorldTest {
     private lateinit var arena: ShotWorld
+    private val bounces = mutableListOf<ShotEvent>()
 
     @Before
     fun setUp() {
         Box2D.init()
-        arena = ShotWorld(Arena.levels.first())
+        arena = ShotWorld(Arena.levels.first()) { bounces.add(it) }
     }
 
     @After
@@ -54,6 +55,24 @@ class ShotWorldTest {
         arena.launch(Vector2(11f, 8.35f))
         runShot(60)
         assertEquals(ShotState.HIT, arena.state)
+    }
+
+    @Test
+    fun reportsRealFloorReboundsWithoutRepeatingWhileSettling() {
+        arena.launch(Vector2(2f, 0f))
+        runShot(60)
+
+        assertTrue("Expected a limited burst of rebound events", bounces.size in 1..3)
+        val firstBounce = bounces.first()
+        assertEquals(ShotCue.BOUNCE, firstBounce.cue)
+        assertEquals(Arena.FLOOR_TOP, firstBounce.y, 0.1f)
+        assertTrue(firstBounce.strength in 0f..1f)
+
+        bounces.clear()
+        arena.reset()
+        arena.launch(Vector2(2f, 0f))
+        runShot(60)
+        assertTrue(bounces.isNotEmpty())
     }
 
     private fun runShot(updatesPerSecond: Int) {

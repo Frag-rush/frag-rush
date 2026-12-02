@@ -104,6 +104,26 @@ class LevelRunTest {
         assertEquals(listOf(1), completed)
     }
 
+    @Test
+    fun launchAndRelayEmitOneCueForAnAcceptedShot() {
+        val events = mutableListOf<ShotEvent>()
+        val observedRun = LevelRun(onShotEvent = { events.add(it) })
+        run.dispose()
+        run = observedRun
+
+        run.launch(Vector2.Zero)
+        assertTrue(events.isEmpty())
+        run.launch(winningThrows.first())
+        run.launch(winningThrows.first())
+        assertEquals(listOf(ShotCue.LAUNCH), events.map { it.cue })
+
+        updateUntil { run.levelNumber == 2 }
+
+        assertEquals(listOf(ShotCue.LAUNCH, ShotCue.RELAY), events.map { it.cue })
+        assertEquals(Arena.levels.first().relayX, events.last().x, 0f)
+        assertEquals(Arena.levels.first().relayY, events.last().y, 0f)
+    }
+
     private fun updateUntil(condition: () -> Boolean) {
         repeat(480) {
             run.update(FRAME)
