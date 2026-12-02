@@ -30,7 +30,7 @@ internal object Arena {
     private val endWall = Platform(17.6f, FLOOR_TOP, 0.4f, 4.1f)
 
     val harborLock = Level(
-        name = "Harbor Lock",
+        name = "Loading Yard",
         targets = listOf(RelayTarget(10.0f, 1.94f), RelayTarget(13.55f, 1.94f)),
         platforms = listOf(
             floor,

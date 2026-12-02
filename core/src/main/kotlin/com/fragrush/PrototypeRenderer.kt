@@ -24,14 +24,14 @@ internal class PrototypeRenderer(private val viewport: Viewport) : Disposable {
     private val textProjection = Matrix4().setToOrtho2D(0f, 0f, 960f, 540f)
     private var harborArt: HarborArt? = null
 
-    fun draw(run: LevelRun, velocity: Vector2, effects: ShotEffects) {
+    fun draw(run: LevelRun, velocity: Vector2, effects: ShotEffects, yardAnimation: YardAnimation) {
         clearScreen(0.021f, 0.036f, 0.065f, 1f)
         viewport.apply()
         val artwork = if (run.level === Arena.harborLock) harborArt ?: HarborArt().also { harborArt = it } else null
         if (artwork != null) {
             batch.projectionMatrix = viewport.camera.combined
             batch.begin()
-            artwork.draw(batch, run)
+            artwork.draw(batch, run, yardAnimation)
             batch.end()
         }
         shapes.projectionMatrix = viewport.camera.combined
@@ -47,16 +47,16 @@ internal class PrototypeRenderer(private val viewport: Viewport) : Disposable {
         }
         effects.draw(shapes)
         if (run.canAim && (artwork == null || velocity.len2() >= Arena.MIN_THROW_SPEED_SQUARED)) drawAim(velocity)
-        if (artwork != null) drawHarborHudPanels() else if (run.chargeVisible) drawOrb(run.orbX, run.orbY)
+        if (artwork != null) {
+            if (run.chargeVisible) YardGrenade.draw(shapes, run)
+            drawHarborHudPanels()
+        } else if (run.chargeVisible) {
+            drawOrb(run.orbX, run.orbY)
+        }
         drawButton(menuButton)
         if (!run.advancing) drawButton(restartButton)
         shapes.end()
         Gdx.gl.glDisable(GL20.GL_BLEND)
-        if (artwork != null && run.chargeVisible) {
-            batch.begin()
-            artwork.drawCharge(batch, run)
-            batch.end()
-        }
         drawHud(run)
     }
 
@@ -166,14 +166,14 @@ internal class PrototypeRenderer(private val viewport: Viewport) : Disposable {
     }
 
     private fun chargeStatus(run: LevelRun): String {
-        val remaining = "Relays: ${run.targetsRemaining}/${run.level.targets.size}"
+        val remaining = "Targets: ${run.targetsRemaining}/${run.level.targets.size}"
         return when (run.shotState) {
-            ShotState.READY -> "$remaining   |   Break the amber cover to expose the far relay."
+            ShotState.READY -> "$remaining   |   Break the wooden crate to expose the second guard."
             ShotState.IN_FLIGHT -> {
                 val seconds = ceil((run.fuseRemaining ?: 0f) * 10f) / 10f
                 "$remaining   |   Fuse: ${seconds}s"
             }
-            ShotState.HIT -> "Dock secured. All relays disabled!"
+            ShotState.HIT -> "Yard secured. All targets down!"
             ShotState.MISSED -> if (run.outOfThrows) "$remaining   |   Out of throws. Retry this level."
             else "$remaining   |   Next charge..."
         }

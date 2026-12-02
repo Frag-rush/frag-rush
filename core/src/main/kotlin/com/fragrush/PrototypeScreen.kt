@@ -14,6 +14,7 @@ internal class PrototypeScreen(
     private val onMenu: () -> Unit,
 ) : KtxScreen {
     private val effects = ShotEffects()
+    private val yardAnimation = YardAnimation()
     private val levelRun = LevelRun(startLevelIndex, onLevelCompleted, ::showFeedback)
     private val viewport = FitViewport(Arena.WIDTH, Arena.HEIGHT)
     private val renderer = PrototypeRenderer(viewport)
@@ -40,6 +41,7 @@ internal class PrototypeScreen(
             grabOrigin.set(touch)
             velocity.setZero()
             dragPointer = pointer
+            yardAnimation.aiming = true
             return true
         }
 
@@ -88,6 +90,7 @@ internal class PrototypeScreen(
     private fun cancelAim() {
         dragPointer = NO_POINTER
         velocity.setZero()
+        yardAnimation.aiming = false
     }
 
     private fun restart() {
@@ -98,11 +101,13 @@ internal class PrototypeScreen(
 
     private fun showFeedback(event: ShotEvent) {
         effects.add(event)
+        if (levelRun.level === Arena.harborLock) yardAnimation.onShotEvent(event)
         sounds.play(event)
     }
 
     private fun clearFeedback() {
         effects.clear()
+        yardAnimation.clear()
         sounds.stop()
     }
 
@@ -129,8 +134,9 @@ internal class PrototypeScreen(
 
     override fun render(delta: Float) {
         effects.update(delta)
+        yardAnimation.update(delta)
         levelRun.update(delta)
-        renderer.draw(levelRun, velocity, effects)
+        renderer.draw(levelRun, velocity, effects, yardAnimation)
     }
 
     override fun dispose() {
