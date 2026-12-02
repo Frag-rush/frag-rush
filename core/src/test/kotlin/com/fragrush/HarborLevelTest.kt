@@ -52,10 +52,14 @@ class HarborLevelTest {
         val run = LevelRun(Arena.levels.lastIndex, onLevelCompleted = { completed.add(it) })
         val cover = Arena.harborLock.platforms.single { it.breakable }
         try {
+            assertEquals(YardRig.releasePoint.x, run.orbX, 0f)
+            assertEquals(YardRig.releasePoint.y, run.orbY, 0f)
             run.launch(Vector2(6.1f, 6.1f))
             repeat(180) { run.update(FRAME) }
             assertTrue(run.canAim)
             assertEquals(1, run.targetsRemaining)
+            assertFalse(run.isTargetActive(run.level.targets.first()))
+            assertTrue(run.isTargetActive(run.level.targets.last()))
             assertFalse(run.isPlatformIntact(cover))
             assertEquals(2, run.throwsLeft)
             assertTrue(completed.isEmpty())

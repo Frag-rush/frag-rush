@@ -1,6 +1,7 @@
 package com.fragrush
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -37,16 +38,41 @@ class YardAnimationTest {
         animation.onShotEvent(ShotEvent(ShotCue.RELAY, blue.x, blue.y))
         animation.update(0.12f)
         assertTrue(animation.enemyPose(blue, 0f).lift > 0f)
+        repeat(4) { animation.update(0.12f) }
+        val fading = animation.enemyPose(blue, 0f)
+        assertTrue(fading.opacity > 0f && fading.opacity < 1f)
         repeat(10) { animation.update(0.1f) }
         val down = animation.enemyPose(blue, 0f)
         assertTrue(down.rotation < -60f)
         assertEquals(0f, down.lift, 0.001f)
-        assertEquals(idle, animation.enemyPose(red, 0f))
+        assertEquals(0f, down.opacity, 0.001f)
+        assertEquals(1f, animation.enemyPose(red, 0f).opacity, 0f)
 
         animation.onShotEvent(ShotEvent(ShotCue.LAUNCH, Arena.ORB_X, Arena.ORB_Y))
         assertEquals(down, animation.enemyPose(blue, 0f))
         animation.clear()
-        assertEquals(idle, animation.enemyPose(blue, 0f))
+        assertEquals(1f, animation.enemyPose(blue, 0f).opacity, 0f)
         assertEquals(ThrowPose.READY, animation.heroPose)
+    }
+
+    @Test
+    fun heldGrenadeFollowsTheGripAndBothActorsMoveAtRest() {
+        val animation = YardAnimation()
+        val blue = Arena.harborLock.targets.first()
+        val red = Arena.harborLock.targets.last()
+        val readyGrip = animation.heldPosition
+        val blueIdle = animation.enemyPose(blue, 0f)
+        val redIdle = animation.enemyPose(red, 0f)
+        assertEquals(YardRig.hand(ThrowPose.READY), readyGrip)
+
+        animation.update(0.15f)
+        assertEquals(readyGrip.x, animation.heldPosition.x, 0f)
+        assertNotEquals(readyGrip.y, animation.heldPosition.y, 0.005f)
+        assertNotEquals(blueIdle, animation.enemyPose(blue, 0f))
+        assertNotEquals(redIdle, animation.enemyPose(red, 0f))
+
+        animation.aiming = true
+        assertEquals(YardRig.hand(ThrowPose.AIM), animation.heldPosition)
+        assertTrue(animation.heldPosition.y > readyGrip.y)
     }
 }
