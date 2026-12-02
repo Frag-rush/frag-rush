@@ -18,10 +18,17 @@ internal class LevelRun(
     val shotState get() = shot.state
     val orbX get() = shot.orbX
     val orbY get() = shot.orbY
+    val fuseRemaining get() = shot.fuseRemaining
+    val targetsRemaining get() = shot.targetsRemaining
     val canAim get() = shotState == ShotState.READY && throwsLeft > 0
     val outOfThrows get() = shotState == ShotState.MISSED && throwsLeft == 0
     val complete get() = shotState == ShotState.HIT && levelNumber == levelCount
     val advancing get() = shotState == ShotState.HIT && !complete
+    val chargeVisible get() = level.charge == null || shotState == ShotState.READY || shotState == ShotState.IN_FLIGHT
+
+    fun isTargetActive(target: RelayTarget): Boolean = shot.isTargetActive(target)
+
+    fun isPlatformIntact(platform: Platform): Boolean = shot.isPlatformIntact(platform)
 
     var throwsLeft = THROWS_PER_LEVEL
         private set
@@ -39,7 +46,10 @@ internal class LevelRun(
                 shot.update(delta)
                 if (shotState == ShotState.HIT) {
                     onLevelCompleted(levelIndex)
-                    onShotEvent(ShotEvent(ShotCue.RELAY, level.relayX, level.relayY))
+                    if (level.charge == null) {
+                        val target = level.targets.single()
+                        onShotEvent(ShotEvent(ShotCue.RELAY, target.x, target.y))
+                    }
                 }
             }
             ShotState.HIT -> {
@@ -54,12 +64,7 @@ internal class LevelRun(
 
     fun restart() {
         if (advancing) return
-        if (complete) {
-            openLevel(0)
-        } else {
-            resetShot()
-            throwsLeft = THROWS_PER_LEVEL
-        }
+        openLevel(if (complete) 0 else levelIndex)
     }
 
     private fun waitForResult(delta: Float, delay: Float): Boolean {

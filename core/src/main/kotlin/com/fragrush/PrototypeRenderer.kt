@@ -14,6 +14,7 @@ import com.badlogic.gdx.utils.Align
 import com.badlogic.gdx.utils.Disposable
 import com.badlogic.gdx.utils.viewport.Viewport
 import ktx.app.clearScreen
+import kotlin.math.ceil
 
 internal class PrototypeRenderer(private val viewport: Viewport) : Disposable {
     private val shapes = ShapeRenderer()
@@ -21,27 +22,52 @@ internal class PrototypeRenderer(private val viewport: Viewport) : Disposable {
     private val title = BitmapFont().apply { data.setScale(2.4f) }
     private val font = BitmapFont().apply { data.setScale(1.35f) }
     private val textProjection = Matrix4().setToOrtho2D(0f, 0f, 960f, 540f)
+    private var harborArt: HarborArt? = null
 
     fun draw(run: LevelRun, velocity: Vector2, effects: ShotEffects) {
         clearScreen(0.021f, 0.036f, 0.065f, 1f)
         viewport.apply()
+        val artwork = if (run.level === Arena.harborLock) harborArt ?: HarborArt().also { harborArt = it } else null
+        if (artwork != null) {
+            batch.projectionMatrix = viewport.camera.combined
+            batch.begin()
+            artwork.draw(batch, run)
+            batch.end()
+        }
         shapes.projectionMatrix = viewport.camera.combined
         Gdx.gl.glEnable(GL20.GL_BLEND)
         Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA)
         shapes.begin(Filled)
-        drawArena(run.level)
-        drawRelay(run.level, run.shotState == ShotState.HIT)
+        if (artwork == null) {
+            drawArena(run)
+            for (target in run.level.targets) {
+                val activated = if (run.level.charge == null) run.shotState == ShotState.HIT else !run.isTargetActive(target)
+                drawRelay(target, activated)
+            }
+        }
         effects.draw(shapes)
-        if (run.canAim) drawAim(velocity)
-        drawOrb(run.orbX, run.orbY)
+        if (run.canAim && (artwork == null || velocity.len2() >= Arena.MIN_THROW_SPEED_SQUARED)) drawAim(velocity)
+        if (artwork != null) drawHarborHudPanels() else if (run.chargeVisible) drawOrb(run.orbX, run.orbY)
         drawButton(menuButton)
         if (!run.advancing) drawButton(restartButton)
         shapes.end()
         Gdx.gl.glDisable(GL20.GL_BLEND)
+        if (artwork != null && run.chargeVisible) {
+            batch.begin()
+            artwork.drawCharge(batch, run)
+            batch.end()
+        }
         drawHud(run)
     }
 
-    private fun drawArena(level: Level) {
+    private fun drawHarborHudPanels() {
+        shapes.setColor(0.05f, 0.09f, 0.16f, 0.9f)
+        shapes.rect(0f, 8.25f, Arena.WIDTH, Arena.HEIGHT - 8.25f)
+        shapes.color = statusBar
+        shapes.rect(0.36f, 0.25f, 17.28f, 0.68f)
+    }
+
+    private fun drawArena(run: LevelRun) {
         shapes.color = sky
         shapes.rect(0f, 0f, Arena.WIDTH, Arena.HEIGHT)
         shapes.color = grid
@@ -54,7 +80,8 @@ internal class PrototypeRenderer(private val viewport: Viewport) : Disposable {
         shapes.triangle(7.5f, 1.95f, 12.35f, 3.65f, 16.9f, 1.95f)
         shapes.triangle(14.1f, 1.95f, 17.45f, 2.85f, 18f, 1.95f)
 
-        for (platform in level.platforms) {
+        for (platform in run.level.platforms) {
+            if (!run.isPlatformIntact(platform)) continue
             shapes.color = terrain
             shapes.rect(platform.x, platform.y, platform.width, platform.height)
             shapes.color = terrainEdge
@@ -77,11 +104,11 @@ internal class PrototypeRenderer(private val viewport: Viewport) : Disposable {
         shapes.rect(button.x, button.y, button.width, 0.045f)
     }
 
-    private fun drawRelay(level: Level, active: Boolean) {
-        val x = level.relayX
-        val y = level.relayY
+    private fun drawRelay(target: RelayTarget, active: Boolean) {
+        val x = target.x
+        val y = target.y
         shapes.color = if (active) mint else relayBlue
-        shapes.rectLine(x, y, x, level.relayBaseY, 0.08f)
+        shapes.rectLine(x, y, x, y - 0.7f, 0.08f)
         shapes.circle(x, y, 0.62f, 40)
         shapes.color = statusBar
         shapes.circle(x, y, Arena.RELAY_RADIUS, 36)
@@ -128,7 +155,7 @@ internal class PrototypeRenderer(private val viewport: Viewport) : Disposable {
         drawButtonLabel(menuButton, "Menu")
         if (!run.advancing) drawButtonLabel(restartButton, restartLabel(run))
         font.color = if (run.shotState == ShotState.HIT) mint else bright
-        val message = when (run.shotState) {
+        val message = if (run.level.charge != null) chargeStatus(run) else when (run.shotState) {
             ShotState.READY -> "Drag the orb back and release."
             ShotState.IN_FLIGHT -> "Orb in flight"
             ShotState.HIT -> if (run.complete) "All relays online!" else "Relay online. Next level..."
@@ -136,6 +163,20 @@ internal class PrototypeRenderer(private val viewport: Viewport) : Disposable {
         }
         font.draw(batch, message, 34f, 43f)
         batch.end()
+    }
+
+    private fun chargeStatus(run: LevelRun): String {
+        val remaining = "Relays: ${run.targetsRemaining}/${run.level.targets.size}"
+        return when (run.shotState) {
+            ShotState.READY -> "$remaining   |   Break the amber cover to expose the far relay."
+            ShotState.IN_FLIGHT -> {
+                val seconds = ceil((run.fuseRemaining ?: 0f) * 10f) / 10f
+                "$remaining   |   Fuse: ${seconds}s"
+            }
+            ShotState.HIT -> "Dock secured. All relays disabled!"
+            ShotState.MISSED -> if (run.outOfThrows) "$remaining   |   Out of throws. Retry this level."
+            else "$remaining   |   Next charge..."
+        }
     }
 
     private fun restartLabel(run: LevelRun): String = when {
@@ -155,6 +196,7 @@ internal class PrototypeRenderer(private val viewport: Viewport) : Disposable {
         title.dispose()
         batch.dispose()
         shapes.dispose()
+        harborArt?.dispose()
     }
 
     companion object {

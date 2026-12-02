@@ -11,7 +11,11 @@ internal class ShotSounds : Disposable {
         when (event.cue) {
             ShotCue.LAUNCH -> sound.play(0.55f)
             ShotCue.BOUNCE -> sound.play(0.25f + 0.35f * event.strength, 0.86f + 0.22f * event.strength, 0f)
-            ShotCue.RELAY -> sound.play(0.7f)
+            ShotCue.RELAY -> {
+                sound.stop()
+                sound.play(0.7f)
+            }
+            ShotCue.BLAST -> sound.play(0.55f)
         }
     }
 

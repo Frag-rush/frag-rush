@@ -12,6 +12,7 @@ internal class ShotEffects {
             ShotCue.LAUNCH -> launchStyle
             ShotCue.BOUNCE -> bounceStyle
             ShotCue.RELAY -> relayStyle
+            ShotCue.BLAST -> blastStyle
         }
         bursts.add(Burst(event, style))
     }
@@ -75,5 +76,6 @@ internal class ShotEffects {
         val launchStyle = Style(Color.valueOf("FFAE5C"), 0.32f, 0.85f, 7)
         val bounceStyle = Style(Color.valueOf("A9DFFF"), 0.38f, 0.62f, 5)
         val relayStyle = Style(Color.valueOf("62E6A7"), 0.76f, 1.94f, 14)
+        val blastStyle = Style(Color.valueOf("FFC169"), 0.64f, 2.38f, 20)
     }
 }
