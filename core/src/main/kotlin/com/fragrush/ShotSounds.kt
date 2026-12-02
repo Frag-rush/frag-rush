@@ -16,6 +16,8 @@ internal class ShotSounds : Disposable {
                 sound.play(0.7f)
             }
             ShotCue.BLAST -> sound.play(0.55f)
+            ShotCue.GUARD_BODY -> sound.play(0.36f + 0.24f * event.strength)
+            ShotCue.GUARD_HEAD -> sound.play(0.41f + 0.24f * event.strength)
         }
     }
 

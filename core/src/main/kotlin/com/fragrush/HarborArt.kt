@@ -3,55 +3,52 @@ package com.fragrush
 import com.badlogic.gdx.Gdx
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.Texture
-import com.badlogic.gdx.graphics.g2d.Sprite
 import com.badlogic.gdx.graphics.g2d.SpriteBatch
 import com.badlogic.gdx.graphics.g2d.TextureRegion
-import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Disposable
-import kotlin.math.abs
 
 internal class HarborArt : Disposable {
     private val scenery = YardScenery()
     private val heroAtlas = load("hero-poses.png")
     private val heroFrames = TextureRegion.split(heroAtlas, YardRig.FRAME_WIDTH, YardRig.FRAME_HEIGHT).single()
+    private val windupAtlas = load("hero-windup.png")
+    private val windupFrames = split(windupAtlas)
     private val barrier = load("barrier.png")
     private val crate = load("crate.png")
     private val floor = load("floor.png")
-    private val blueOpponent = Sprite(load("enemy-blue.png"))
-    private val redOpponent = Sprite(load("enemy-red.png"))
-    private val enemies = listOf(blueOpponent, redOpponent)
+    private val shadow = load("contact-shadow.png")
+    private val blueAtlas = load("enemy-blue-poses.png")
+    private val redAtlas = load("enemy-red-poses.png")
+    private val enemies = listOf(split(blueAtlas), split(redAtlas))
 
     fun draw(batch: SpriteBatch, run: LevelRun, animation: YardAnimation) {
         scenery.draw(batch, animation.elapsed)
         repeat(6) { batch.draw(floor, it * 3f, 0f, 3f, Arena.FLOOR_TOP) }
         for ((index, target) in run.level.targets.withIndex()) {
             val pose = animation.enemyPose(target, threat(run, target))
-            drawEnemy(batch, enemies[index], target, pose)
+            if (pose.opacity <= 0f) continue
+            val x = target.x + pose.offsetX
+            batch.setColor(1f, 1f, 1f, pose.opacity)
+            drawShadow(batch, x, if (pose.frame == GuardFrame.DOWN) 1.77f else 1.3f)
+            val frame = enemies[index][pose.frame.ordinal]
+            batch.draw(frame, x - YardRig.HERO_WIDTH / 2f, Arena.FLOOR_TOP, YardRig.HERO_WIDTH, YardRig.HERO_HEIGHT * pose.heightScale)
         }
+        batch.color = Color.WHITE
         for (platform in run.level.platforms) {
             if (platform.y > 0f && run.isPlatformIntact(platform)) {
                 val sprite = if (platform.breakable) crate else barrier
                 batch.draw(sprite, platform.x, platform.y, platform.width, platform.height)
             }
         }
-        val hero = heroFrames[animation.heroPose.ordinal]
+        drawShadow(batch, YardRig.HERO_X + YardRig.HERO_WIDTH / 2f, 1.4f)
+        val pose = animation.heroPose
+        val hero = if (pose.windupIndex >= 0) windupFrames[pose.windupIndex] else heroFrames[pose.ordinal]
         batch.draw(hero, YardRig.HERO_X, Arena.FLOOR_TOP, YardRig.HERO_WIDTH, YardRig.HERO_HEIGHT * animation.heroStretch)
     }
 
-    private fun drawEnemy(batch: SpriteBatch, sprite: Sprite, target: RelayTarget, pose: EnemyPose) {
-        if (pose.opacity <= 0f) return
-        val size = if (sprite === blueOpponent) BLUE_HEIGHT else RED_HEIGHT
-        val width = size * sprite.regionWidth / sprite.regionHeight
-        val height = size * pose.heightScale
-        val halfHeight = (abs(MathUtils.sinDeg(pose.rotation)) * width + abs(MathUtils.cosDeg(pose.rotation)) * height) / 2f
-        sprite.setSize(width, height)
-        sprite.setOriginCenter()
-        sprite.setPosition(target.x + pose.offsetX - width / 2f, Arena.FLOOR_TOP + pose.lift + halfHeight - height / 2f)
-        sprite.rotation = pose.rotation
-        val tint = if (pose.rotation < -45f) downed else Color.WHITE
-        sprite.setColor(tint.r, tint.g, tint.b, pose.opacity)
-        sprite.draw(batch)
+    private fun drawShadow(batch: SpriteBatch, center: Float, width: Float) {
+        batch.draw(shadow, center - width / 2f, Arena.FLOOR_TOP - 0.075f, width, 0.17f)
     }
 
     private fun threat(run: LevelRun, target: RelayTarget): Float {
@@ -65,15 +62,12 @@ internal class HarborArt : Disposable {
             setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear)
         }
 
+    private fun split(atlas: Texture): List<TextureRegion> =
+        TextureRegion.split(atlas, YardRig.FRAME_WIDTH, YardRig.FRAME_HEIGHT).flatMap { it.asList() }
+
     override fun dispose() {
         scenery.dispose()
-        listOf(heroAtlas, barrier, crate, floor, blueOpponent.texture, redOpponent.texture)
+        listOf(heroAtlas, windupAtlas, barrier, crate, floor, shadow, blueAtlas, redAtlas)
             .forEach { it.dispose() }
-    }
-
-    private companion object {
-        const val BLUE_HEIGHT = 1.6f
-        const val RED_HEIGHT = 1.18f
-        val downed = Color(0.73f, 0.72f, 0.77f, 1f)
     }
 }

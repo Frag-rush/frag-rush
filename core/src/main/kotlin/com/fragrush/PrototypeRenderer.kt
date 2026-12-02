@@ -8,6 +8,7 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType.Filled
 import com.badlogic.gdx.math.Matrix4
+import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.math.Rectangle
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Align
@@ -50,6 +51,7 @@ internal class PrototypeRenderer(private val viewport: Viewport) : Disposable {
             drawAim(run.level.launchPoint, velocity)
         }
         if (artwork != null) {
+            drawDazedGuards(run.level, yardAnimation)
             if (run.shotState == ShotState.READY) {
                 val angle = if (yardAnimation.aiming) -32f else 17f
                 YardGrenade.drawAt(shapes, yardAnimation.heldPosition, angle)
@@ -65,6 +67,29 @@ internal class PrototypeRenderer(private val viewport: Viewport) : Disposable {
         shapes.end()
         Gdx.gl.glDisable(GL20.GL_BLEND)
         drawHud(run)
+    }
+
+    private fun drawDazedGuards(level: Level, animation: YardAnimation) {
+        for ((index, target) in level.targets.withIndex()) {
+            val pose = animation.enemyPose(target, 0f)
+            if (pose.frame != GuardFrame.DAZED) continue
+            val x = target.x + pose.offsetX - 0.20f
+            val y = Arena.FLOOR_TOP + if (index == 0) 1.95f else 1.70f
+            for (star in 0..2) {
+                val angle = animation.elapsed * 215f + star * 120f
+                drawDizzyStar(x + 0.38f * MathUtils.cosDeg(angle), y + 0.12f * MathUtils.sinDeg(angle))
+            }
+        }
+    }
+
+    private fun drawDizzyStar(x: Float, y: Float) {
+        shapes.color = darkAmber
+        shapes.circle(x, y, 0.095f, 12)
+        shapes.color = accent
+        shapes.rectLine(x - 0.10f, y, x + 0.10f, y, 0.038f)
+        shapes.rectLine(x, y - 0.10f, x, y + 0.10f, 0.042f)
+        shapes.color = bright
+        shapes.circle(x, y, 0.038f, 10)
     }
 
     private fun drawHarborHudPanels() {
@@ -216,6 +241,7 @@ internal class PrototypeRenderer(private val viewport: Viewport) : Disposable {
         private val terrainEdge = Color.valueOf("52718B")
         private val statusBar = Color.valueOf("111F34")
         private val accent = Color.valueOf("FFAE5C")
+        private val darkAmber = Color.valueOf("9C6821")
         private val relayBlue = Color.valueOf("48C7F4")
         private val mint = Color.valueOf("62E6A7")
         private val bright = Color.valueOf("F2F7FC")

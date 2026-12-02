@@ -29,6 +29,7 @@ internal class ShotWorld(private val level: Level, private val onEvent: (ShotEve
     private val terrain = level.platforms.associateWith(::createPlatform).toMutableMap()
     private val activeRelays = level.targets.toMutableSet()
     private var orb = createOrb()
+    private val guards = if (level === Arena.harborLock) GuardContacts(world, level.targets) else null
     private var touchedRelay = false
     private var accumulator = 0f
     private var flightTime = 0f
@@ -56,7 +57,9 @@ internal class ShotWorld(private val level: Level, private val onEvent: (ShotEve
 
             override fun endContact(contact: Contact) = Unit
             override fun preSolve(contact: Contact, oldManifold: Manifold) = Unit
-            override fun postSolve(contact: Contact, impulse: ContactImpulse) = captureBounce(contact)
+            override fun postSolve(contact: Contact, impulse: ContactImpulse) {
+                if (guards?.capture(contact, impulse, orb.mass, flightTime) != true) captureBounce(contact)
+            }
         })
     }
 
@@ -92,6 +95,7 @@ internal class ShotWorld(private val level: Level, private val onEvent: (ShotEve
             world.step(STEP, 6, 2)
             accumulator -= STEP
             flightTime += STEP
+            guards?.emit(flightTime, onEvent)
             state = resolveStep()
             emitBounce()
         }
@@ -121,6 +125,7 @@ internal class ShotWorld(private val level: Level, private val onEvent: (ShotEve
         onEvent(ShotEvent(ShotCue.BLAST, origin.x, origin.y))
         for (target in reached) {
             activeRelays.remove(target)
+            guards?.remove(target)
             onEvent(ShotEvent(ShotCue.RELAY, target.x, target.y))
         }
         for ((platform, body) in broken) {
@@ -143,7 +148,7 @@ internal class ShotWorld(private val level: Level, private val onEvent: (ShotEve
         var blocked = false
         world.rayCast({ fixture, _, _, _ ->
             val body = fixture.body
-            if (fixture.isSensor || body === orb || body === ignored) {
+            if (fixture.isSensor || fixture.userData is GuardHitZone || body === orb || body === ignored) {
                 -1f
             } else {
                 blocked = true
@@ -177,6 +182,7 @@ internal class ShotWorld(private val level: Level, private val onEvent: (ShotEve
         flightTime = 0f
         nextBounceTime = 0f
         pendingBounce = null
+        guards?.resetShot()
         state = ShotState.READY
     }
 
