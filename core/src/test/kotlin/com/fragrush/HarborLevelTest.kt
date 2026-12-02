@@ -64,7 +64,7 @@ class HarborLevelTest {
             assertEquals(2, run.throwsLeft)
             assertTrue(completed.isEmpty())
 
-            run.launch(Vector2(8.9f, 6.4f))
+            run.launch(Vector2(8.6f, 5.9f))
             repeat(180) { run.update(FRAME) }
             assertTrue(run.complete)
             assertEquals(0, run.targetsRemaining)
@@ -95,6 +95,31 @@ class HarborLevelTest {
             assertTrue(run.isPlatformIntact(cover))
         } finally {
             run.dispose()
+        }
+    }
+
+    @Test
+    fun headAndBodyCollisionsEmitDistinctEventsBeforeTheBlast() {
+        assertDirectImpact(Vector2(6.1f, 6.1f), ShotCue.GUARD_HEAD)
+        assertDirectImpact(Vector2(6.7f, 4.6f), ShotCue.GUARD_BODY)
+    }
+
+    private fun assertDirectImpact(velocity: Vector2, cue: ShotCue) {
+        val events = mutableListOf<ShotEvent>()
+        val world = ShotWorld(Arena.harborLock) { events.add(it) }
+        try {
+            world.launch(velocity)
+            for (step in 0 until 95) {
+                world.update(FRAME)
+                if (events.any { it.cue == cue }) break
+            }
+            val impact = events.single { it.cue == cue }
+            assertEquals(Arena.harborLock.targets.first(), impact.target)
+            assertEquals(ShotState.IN_FLIGHT, world.state)
+            assertEquals(2, world.targetsRemaining)
+            assertTrue(events.none { it.cue == ShotCue.BLAST })
+        } finally {
+            world.dispose()
         }
     }
 
