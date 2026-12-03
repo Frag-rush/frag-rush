@@ -44,7 +44,7 @@ internal class TiledLevelLoader(private val resolver: FileHandleResolver = Inter
         val targets = actors.filter { it.type() != "hero" }.map { readGuard(it, scale) }
         require(targets.isNotEmpty()) { "Actors needs at least one guard" }
         require(targets.distinctBy { it.x to it.y }.size == targets.size) { "Guards need distinct positions" }
-        val releasePoint = YardRig.hand(ThrowPose.RELEASE, hero)
+        val releasePoint = YardRig.releasePoint(hero)
         require(inBounds(releasePoint)) { "The hero's release point must be on the map" }
 
         return Level(

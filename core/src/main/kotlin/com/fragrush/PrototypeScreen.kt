@@ -19,6 +19,7 @@ internal class PrototypeScreen(
     private val touch = Vector2()
     private val grabOrigin = Vector2()
     private val velocity = Vector2()
+    private val pendingVelocity = Vector2()
     private var dragPointer = NO_POINTER
 
     init {
@@ -41,7 +42,7 @@ internal class PrototypeScreen(
             grabOrigin.set(touch)
             velocity.setZero()
             dragPointer = pointer
-            yardAnimation.aiming = true
+            if (levelRun.level.yard != null) yardAnimation.hero.aiming = true
             return true
         }
 
@@ -54,7 +55,12 @@ internal class PrototypeScreen(
         override fun touchUp(screenX: Int, screenY: Int, pointer: Int, button: Int): Boolean {
             if (dragPointer != pointer || button != Input.Buttons.LEFT) return false
             aim(screenX, screenY)
-            levelRun.launch(velocity)
+            if (levelRun.level.yard != null && velocity.len2() >= Arena.MIN_THROW_SPEED_SQUARED) {
+                pendingVelocity.set(velocity)
+                yardAnimation.hero.requestRelease()
+            } else {
+                levelRun.launch(velocity)
+            }
             cancelAim()
             return true
         }
@@ -89,7 +95,7 @@ internal class PrototypeScreen(
     }
 
     private fun canGrabCharge(): Boolean {
-        if (!levelRun.canAim) return false
+        if (!levelRun.canAim || yardAnimation.hero.releasePending) return false
         val center = levelRun.level.yard?.let { yardAnimation.heldPosition(it.heroFeet) } ?: levelRun.level.launchPoint
         return touch.dst2(center.x, center.y) <= 0.9f * 0.9f
     }
@@ -97,7 +103,7 @@ internal class PrototypeScreen(
     private fun cancelAim() {
         dragPointer = NO_POINTER
         velocity.setZero()
-        yardAnimation.aiming = false
+        yardAnimation.hero.aiming = false
     }
 
     private fun restart() {
@@ -115,6 +121,7 @@ internal class PrototypeScreen(
     private fun clearFeedback() {
         effects.clear()
         yardAnimation.clear()
+        pendingVelocity.setZero()
         sounds.stop()
     }
 
@@ -125,11 +132,13 @@ internal class PrototypeScreen(
 
     override fun resize(width: Int, height: Int) {
         cancelAim()
+        yardAnimation.hero.cancelRelease()
         viewport.update(width, height, true)
     }
 
     override fun pause() {
         cancelAim()
+        yardAnimation.hero.cancelRelease()
         sounds.stop()
     }
 
@@ -141,9 +150,14 @@ internal class PrototypeScreen(
 
     override fun render(delta: Float) {
         effects.update(delta)
-        yardAnimation.update(delta)
+        val release = yardAnimation.update(delta)
         val level = levelRun.level
-        levelRun.update(delta)
+        if (release) {
+            levelRun.launch(pendingVelocity)
+            pendingVelocity.setZero()
+        } else {
+            levelRun.update(delta)
+        }
         if (levelRun.level !== level) clearFeedback()
         renderer.draw(levelRun, velocity, effects, yardAnimation)
     }
