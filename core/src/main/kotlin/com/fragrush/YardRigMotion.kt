@@ -110,9 +110,9 @@ internal class HeroRigMotion {
         const val FOLLOW_TIME = 0.13f
         const val RECOVERY_TIME = 0.41f
         const val RELAX_TIME = 0.16f
-        val idle = RigPose(WorldPoint(0f, 0f), -4f, 4f, WorldPoint(-0.39f, 1.00f), WorldPoint(0.56f, 0.70f))
-        val lift = RigPose(WorldPoint(-0.04f, -0.025f), 3f, -3f, WorldPoint(-0.47f, 1.29f), WorldPoint(0.64f, 0.92f))
-        val cock = RigPose(WorldPoint(-0.13f, -0.055f), 11f, -9f, WorldPoint(-0.62f, 1.58f), WorldPoint(0.78f, 1.12f))
+        val idle = RigPose(WorldPoint(0f, 0f), -3f, 3f, WorldPoint(-0.52f, 1.18f), WorldPoint(0.69f, 1.03f))
+        val lift = RigPose(WorldPoint(-0.04f, -0.025f), 3f, -3f, WorldPoint(-0.67f, 1.47f), WorldPoint(0.71f, 1.17f))
+        val cock = RigPose(WorldPoint(-0.10f, -0.045f), 8f, -6f, WorldPoint(-0.71f, 1.98f), WorldPoint(0.87f, 1.37f))
         val release = RigPose(WorldPoint(0.22f, 0.04f), -33f, 22f, YardRig.releaseOffset, WorldPoint(-0.32f, 0.66f), true)
         val follow = RigPose(WorldPoint(0.18f, -0.095f), -28f, 19f, WorldPoint(0.91f, 0.82f), WorldPoint(-0.46f, 0.75f), true)
 
@@ -138,15 +138,9 @@ internal object BlueGuardRigMotion {
         return idle.mix(reaction, enemy.reaction)
     }
 
-    fun placement(feet: WorldPoint, fallProgress: Float): RigPlacement {
-        val tilt = -84f * fallProgress
-        val lift = 0.52f * MathUtils.sinDeg(-tilt)
-        return RigPlacement(feet + WorldPoint(-0.24f * fallProgress, lift), tilt)
-    }
-
-    private val resting = RigPose(WorldPoint(0f, 0f), 3f, -1f, WorldPoint(0.18f, 0.58f), WorldPoint(-0.48f, 0.53f))
-    private val cover = RigPose(WorldPoint(0.04f, -0.095f), 12f, -9f, WorldPoint(-0.18f, 1.24f), WorldPoint(-0.65f, 1.02f))
-    private val recoil = RigPose(WorldPoint(0.115f, -0.035f), -23f, 9f, WorldPoint(0.64f, 0.91f), WorldPoint(-0.39f, 0.98f), true)
-    private val dazed = RigPose(WorldPoint(0.035f, -0.075f), 2f, 19f, WorldPoint(0.13f, 1.48f), WorldPoint(-0.35f, 0.60f))
-    private val fallen = RigPose(WorldPoint(0.04f, -0.03f), -9f, 18f, WorldPoint(0.40f, 0.93f), WorldPoint(-0.33f, 1.07f))
+    private val resting = RigPose(WorldPoint(0f, 0f), 3f, -1f, WorldPoint(0.51f, 0.76f), WorldPoint(-0.57f, 0.72f))
+    private val cover = RigPose(WorldPoint(0.06f, -0.10f), 7f, -5f, WorldPoint(-0.11f, 1.22f), WorldPoint(-0.67f, 1.18f))
+    private val recoil = RigPose(WorldPoint(0.12f, -0.035f), -23f, 13f, WorldPoint(-0.23f, 1.28f), WorldPoint(-0.66f, 1.43f), true)
+    private val dazed = RigPose(WorldPoint(0.06f, -0.065f), 8f, 15f, WorldPoint(0.53f, 0.70f), WorldPoint(-0.22f, 1.80f))
+    private val fallen = RigPose(WorldPoint(0.13f, -0.32f), 32f, 23f, WorldPoint(-0.38f, 0.46f), WorldPoint(-0.66f, 0.53f))
 }

@@ -34,9 +34,9 @@ internal class HarborArt : Disposable {
             batch.setColor(1f, 1f, 1f, pose.opacity)
             if (guard.type == GuardType.BLUE) {
                 val fall = pose.fallProgress
-                drawShadow(batch, WorldPoint(x + 0.59f * fall, guard.feetY), 1.30f + 0.72f * fall)
-                val placement = BlueGuardRigMotion.placement(WorldPoint(x, guard.feetY), fall)
-                guardRig.draw(batch, placement, BlueGuardRigMotion.pose(pose, animation.elapsed), pose.opacity)
+                val feet = WorldPoint(x, guard.feetY)
+                drawShadow(batch, feet, 1.30f + 0.20f * fall)
+                guardRig.draw(batch, feet, BlueGuardRigMotion.pose(pose, animation.elapsed), pose.opacity)
             } else {
                 drawShadow(batch, WorldPoint(x, guard.feetY), if (pose.frame == GuardFrame.DOWN) 1.77f else 1.3f)
                 val frame = redFrames[pose.frame.ordinal]
@@ -53,7 +53,8 @@ internal class HarborArt : Disposable {
             }
         }
         drawShadow(batch, yard.heroFeet, 1.4f)
-        heroRig.draw(batch, RigPlacement(yard.heroFeet), animation.hero.pose, 1f)
+        heroRig.draw(batch, yard.heroFeet, animation.hero.pose, 1f, carryingCharge = run.shotState == ShotState.READY)
+        if (run.shotState == ShotState.IN_FLIGHT) YardGrenade.drawFlight(batch, heroRig.charge, run)
     }
 
     private fun drawFloor(batch: SpriteBatch, platform: Platform) {

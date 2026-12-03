@@ -53,16 +53,6 @@ internal class PrototypeRenderer(private val viewport: Viewport) : Disposable {
         }
         if (yard != null) {
             drawDazedGuards(run.level, yardAnimation)
-            if (run.shotState == ShotState.READY) {
-                val angle = when {
-                    yardAnimation.hero.releasePending -> 5f
-                    yardAnimation.hero.aiming -> -32f
-                    else -> 17f
-                }
-                YardGrenade.drawAt(shapes, yardAnimation.heldPosition(yard.heroFeet), angle)
-            } else if (run.chargeVisible) {
-                YardGrenade.drawFlight(shapes, run)
-            }
             drawHarborHudPanels()
         } else if (run.chargeVisible) {
             drawOrb(run.orbX, run.orbY)

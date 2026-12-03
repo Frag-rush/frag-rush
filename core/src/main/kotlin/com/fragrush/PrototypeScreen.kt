@@ -114,7 +114,7 @@ internal class PrototypeScreen(
 
     private fun showFeedback(event: ShotEvent) {
         val yard = levelRun.level.yard
-        if (yard == null || event.cue != ShotCue.RELAY) effects.add(event)
+        if (yard == null || event.cue != ShotCue.RELAY) effects.add(event, yard != null)
         if (yard != null) yardAnimation.onShotEvent(event)
         sounds.play(event)
     }
