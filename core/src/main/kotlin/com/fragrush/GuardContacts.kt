@@ -59,7 +59,8 @@ internal class GuardContacts(private val world: World, targets: List<RelayTarget
 
     private fun createGuard(target: RelayTarget, spawn: GuardSpawn): Body {
         val crouched = spawn.type == GuardType.RED
-        val headHeight = if (crouched) 0.99f else 1.38f
+        val headHeight = if (crouched) 0.99f else 1.73f
+        val headOffsetX = if (crouched) -0.31f else -0.08f
         val bodyHeight = if (crouched) 0.46f else 0.70f
         val guard = world.body {
             position.set(target.x, spawn.feetY)
@@ -67,7 +68,13 @@ internal class GuardContacts(private val world: World, targets: List<RelayTarget
                 friction = 0.23f
                 restitution = 0.22f
             }
-            circle(0.23f, position = Vector2(-0.31f, headHeight)) {
+            if (!crouched) {
+                box(0.61f, 0.52f, position = Vector2(0f, 1.22f)) {
+                    friction = 0.23f
+                    restitution = 0.22f
+                }
+            }
+            circle(0.23f, position = Vector2(headOffsetX, headHeight)) {
                 friction = 0.18f
                 restitution = 0.25f
             }

@@ -7,9 +7,9 @@ import com.badlogic.gdx.math.MathUtils
 internal class ShotEffects {
     private val bursts = mutableListOf<Burst>()
 
-    fun add(event: ShotEvent) {
+    fun add(event: ShotEvent, yard: Boolean = false) {
         val style = when (event.cue) {
-            ShotCue.LAUNCH -> launchStyle
+            ShotCue.LAUNCH -> if (yard) yardLaunchStyle else launchStyle
             ShotCue.BOUNCE -> bounceStyle
             ShotCue.RELAY -> relayStyle
             ShotCue.BLAST -> blastStyle
@@ -40,7 +40,7 @@ internal class ShotEffects {
         val color = style.color
 
         shapes.setColor(color.r, color.g, color.b, remaining * 0.68f * intensity)
-        drawRing(shapes, event, radius, 0.025f + 0.06f * remaining)
+        if (style.ring) drawRing(shapes, event, radius, 0.025f + 0.06f * remaining)
         if (event.cue == ShotCue.RELAY) drawRing(shapes, event, radius * 0.74f, 0.045f)
 
         shapes.setColor(color.r, color.g, color.b, remaining * intensity)
@@ -71,11 +71,12 @@ internal class ShotEffects {
 
     private data class Burst(val event: ShotEvent, val style: Style, var age: Float = 0f)
 
-    private data class Style(val color: Color, val duration: Float, val reach: Float, val sparks: Int)
+    private data class Style(val color: Color, val duration: Float, val reach: Float, val sparks: Int, val ring: Boolean = true)
 
     private companion object {
         const val RING_SEGMENTS = 32
         val launchStyle = Style(Color.valueOf("FFAE5C"), 0.32f, 0.85f, 7)
+        val yardLaunchStyle = Style(Color.valueOf("FFBD78"), 0.16f, 0.27f, 3, ring = false)
         val bounceStyle = Style(Color.valueOf("A9DFFF"), 0.38f, 0.62f, 5)
         val relayStyle = Style(Color.valueOf("62E6A7"), 0.76f, 1.94f, 14)
         val blastStyle = Style(Color.valueOf("FFC169"), 0.64f, 2.38f, 20)

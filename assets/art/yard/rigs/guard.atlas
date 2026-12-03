@@ -1,0 +1,15 @@
+guard.png
+size: 768, 364
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+head
+  bounds: 8, 8, 106, 100
+torso
+  bounds: 130, 8, 185, 149
+legs
+  bounds: 331, 8, 252, 244
+near-arm
+  bounds: 8, 268, 232, 88
+far-arm
+  bounds: 256, 268, 232, 88
