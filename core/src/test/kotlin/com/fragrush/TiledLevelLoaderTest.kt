@@ -30,10 +30,7 @@ class TiledLevelLoaderTest {
         assertEquals(1.3f, requireNotNull(level.targets.last().guard).feetY, EPSILON)
         assertEquals(3, level.throwLimit)
         assertEquals(Charge(1.65f, 2.65f), level.charge)
-        val oldRelease = WorldPoint(
-            0.35f + ThrowPose.RELEASE.handX * YardRig.HERO_WIDTH / YardRig.FRAME_WIDTH,
-            Arena.FLOOR_TOP + (YardRig.FRAME_HEIGHT - ThrowPose.RELEASE.handY) * YardRig.HERO_HEIGHT / YardRig.FRAME_HEIGHT,
-        )
+        val oldRelease = WorldPoint(2.664186f, 3.004535f)
         assertEquals(oldRelease.x, level.launchPoint.x, EPSILON)
         assertEquals(oldRelease.y, level.launchPoint.y, EPSILON)
     }
