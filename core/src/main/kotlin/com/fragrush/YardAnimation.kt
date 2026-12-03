@@ -59,7 +59,7 @@ internal class YardAnimation {
             else -> 1f
         }
 
-    val heldPosition get() = YardRig.hand(heroPose, heroStretch)
+    fun heldPosition(feet: WorldPoint): WorldPoint = YardRig.hand(heroPose, feet, heroStretch)
 
     private fun windupPose(): ThrowPose = when {
         aimTime < 0.09f -> ThrowPose.WINDUP_LIFT
@@ -73,9 +73,10 @@ internal class YardAnimation {
         when (event.cue) {
             ShotCue.LAUNCH -> throwTime = 0f
             ShotCue.RELAY -> {
-                val target = RelayTarget(event.x, event.y)
-                knockedDown[target] = 0f
-                reactions.remove(target)
+                event.target?.let { target ->
+                    knockedDown[target] = 0f
+                    reactions.remove(target)
+                }
             }
             ShotCue.BLAST -> {
                 blast = event

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<map version="1.10" tiledversion="1.10.2" orientation="orthogonal" renderorder="right-down" width="144" height="81" tilewidth="10" tileheight="10" infinite="0" backgroundcolor="#daeaf1" nextlayerid="3" nextobjectid="8">
+ <properties>
+  <property name="title" value="Loading Yard"/>
+  <property name="pixelsPerMeter" type="float" value="80"/>
+  <property name="throwLimit" type="int" value="3"/>
+  <property name="fuseSeconds" type="float" value="1.65"/>
+  <property name="blastRadius" type="float" value="2.65"/>
+  <property name="dragScale" type="float" value="6.9"/>
+  <property name="hint" value="Break the wooden crate to expose the second guard."/>
+ </properties>
+ <objectgroup id="1" name="Terrain" color="#f0a553">
+  <object id="1" name="Dock floor" type="floor" x="0" y="706" width="1440" height="104"/>
+  <object id="2" name="Low barrier" type="barrier" x="504" y="622" width="116" height="84"/>
+  <object id="3" name="Wooden crate" type="crate" x="884" y="562" width="124" height="144"/>
+  <object id="4" name="Tall barrier" type="barrier" x="1268" y="518" width="104" height="188"/>
+ </objectgroup>
+ <objectgroup id="2" name="Actors" color="#278caa">
+  <object id="5" name="Hero" type="hero" x="127.53488" y="706">
+   <point/>
+  </object>
+  <object id="6" name="Blue guard" type="guard-blue" x="800" y="706">
+   <point/>
+  </object>
+  <object id="7" name="Red guard" type="guard-red" x="1084" y="706">
+   <point/>
+  </object>
+ </objectgroup>
+</map>

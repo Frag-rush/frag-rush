@@ -28,7 +28,8 @@ internal class PrototypeRenderer(private val viewport: Viewport) : Disposable {
     fun draw(run: LevelRun, velocity: Vector2, effects: ShotEffects, yardAnimation: YardAnimation) {
         clearScreen(0.021f, 0.036f, 0.065f, 1f)
         viewport.apply()
-        val artwork = if (run.level === Arena.harborLock) harborArt ?: HarborArt().also { harborArt = it } else null
+        val yard = run.level.yard
+        val artwork = if (yard != null) harborArt ?: HarborArt().also { harborArt = it } else null
         if (artwork != null) {
             batch.projectionMatrix = viewport.camera.combined
             batch.begin()
@@ -50,11 +51,11 @@ internal class PrototypeRenderer(private val viewport: Viewport) : Disposable {
         if (run.canAim && (artwork == null || velocity.len2() >= Arena.MIN_THROW_SPEED_SQUARED)) {
             drawAim(run.level.launchPoint, velocity)
         }
-        if (artwork != null) {
+        if (yard != null) {
             drawDazedGuards(run.level, yardAnimation)
             if (run.shotState == ShotState.READY) {
                 val angle = if (yardAnimation.aiming) -32f else 17f
-                YardGrenade.drawAt(shapes, yardAnimation.heldPosition, angle)
+                YardGrenade.drawAt(shapes, yardAnimation.heldPosition(yard.heroFeet), angle)
             } else if (run.chargeVisible) {
                 YardGrenade.drawFlight(shapes, run)
             }
@@ -70,11 +71,12 @@ internal class PrototypeRenderer(private val viewport: Viewport) : Disposable {
     }
 
     private fun drawDazedGuards(level: Level, animation: YardAnimation) {
-        for ((index, target) in level.targets.withIndex()) {
+        for (target in level.targets) {
+            val guard = target.guard ?: continue
             val pose = animation.enemyPose(target, 0f)
             if (pose.frame != GuardFrame.DAZED) continue
             val x = target.x + pose.offsetX - 0.20f
-            val y = Arena.FLOOR_TOP + if (index == 0) 1.95f else 1.70f
+            val y = guard.feetY + if (guard.type == GuardType.BLUE) 1.95f else 1.70f
             for (star in 0..2) {
                 val angle = animation.elapsed * 215f + star * 120f
                 drawDizzyStar(x + 0.38f * MathUtils.cosDeg(angle), y + 0.12f * MathUtils.sinDeg(angle))
@@ -162,9 +164,9 @@ internal class PrototypeRenderer(private val viewport: Viewport) : Disposable {
             }
         } else {
             shapes.color = terrainEdge
-            shapes.circle(Arena.ORB_X, Arena.ORB_Y, 0.46f, 32)
+            shapes.circle(origin.x, origin.y, 0.46f, 32)
             shapes.color = skyline
-            shapes.circle(Arena.ORB_X, Arena.ORB_Y, 0.41f, 32)
+            shapes.circle(origin.x, origin.y, 0.41f, 32)
         }
     }
 
@@ -200,7 +202,7 @@ internal class PrototypeRenderer(private val viewport: Viewport) : Disposable {
     private fun chargeStatus(run: LevelRun): String {
         val remaining = "Targets: ${run.targetsRemaining}/${run.level.targets.size}"
         return when (run.shotState) {
-            ShotState.READY -> "$remaining   |   Break the wooden crate to expose the second guard."
+            ShotState.READY -> "$remaining   |   ${run.level.yard?.hint ?: "Clear every target."}"
             ShotState.IN_FLIGHT -> {
                 val seconds = ceil((run.fuseRemaining ?: 0f) * 10f) / 10f
                 "$remaining   |   Fuse: ${seconds}s"

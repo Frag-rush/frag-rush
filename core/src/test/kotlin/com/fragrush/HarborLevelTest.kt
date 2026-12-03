@@ -16,7 +16,7 @@ class HarborLevelTest {
     fun fuseExplodesOnlyAfterItsTimeAndCoverShieldsTheFarTarget() {
         val near = RelayTarget(2.94f, 1.94f)
         val far = RelayTarget(4.35f, 1.94f)
-        val cover = Platform(3.2f, Arena.FLOOR_TOP, 0.65f, 1.5f, breakable = true)
+        val cover = Platform(3.2f, Arena.FLOOR_TOP, 0.65f, 1.5f, TerrainKind.CRATE)
         val floor = Platform(0f, 0f, Arena.WIDTH, Arena.FLOOR_TOP)
         val level = Level("Shield test", listOf(near, far), listOf(floor, cover), Charge(0.3f, 2.65f))
         val cues = mutableListOf<ShotEvent>()
@@ -49,11 +49,11 @@ class HarborLevelTest {
     @Test
     fun harborCanBeSolvedInTwoThrowsAndReplayed() {
         val completed = mutableListOf<Int>()
-        val run = LevelRun(Arena.levels.lastIndex, onLevelCompleted = { completed.add(it) })
-        val cover = Arena.harborLock.platforms.single { it.breakable }
+        val run = LevelRun(TestLevels.campaign, TestLevels.campaign.lastIndex, onLevelCompleted = { completed.add(it) })
+        val cover = TestLevels.yard.platforms.single { it.breakable }
         try {
-            assertEquals(YardRig.releasePoint.x, run.orbX, 0f)
-            assertEquals(YardRig.releasePoint.y, run.orbY, 0f)
+            assertEquals(TestLevels.yard.launchPoint.x, run.orbX, 0f)
+            assertEquals(TestLevels.yard.launchPoint.y, run.orbY, 0f)
             run.launch(Vector2(6.1f, 6.1f))
             repeat(180) { run.update(FRAME) }
             assertTrue(run.canAim)
@@ -68,7 +68,7 @@ class HarborLevelTest {
             repeat(180) { run.update(FRAME) }
             assertTrue(run.complete)
             assertEquals(0, run.targetsRemaining)
-            assertEquals(listOf(Arena.levels.lastIndex), completed)
+            assertEquals(listOf(TestLevels.campaign.lastIndex), completed)
 
             run.restart()
             assertEquals(1, run.levelNumber)
@@ -80,7 +80,7 @@ class HarborLevelTest {
 
     @Test
     fun restartingHarborRestoresEveryRelayAndTheCover() {
-        val run = LevelRun(Arena.levels.lastIndex)
+        val run = LevelRun(TestLevels.campaign, TestLevels.campaign.lastIndex)
         val cover = run.level.platforms.single { it.breakable }
         try {
             run.launch(Vector2(6.1f, 6.1f))
@@ -89,7 +89,7 @@ class HarborLevelTest {
             assertFalse(run.isPlatformIntact(cover))
 
             run.restart()
-            assertEquals(Arena.harborLock, run.level)
+            assertEquals(TestLevels.yard, run.level)
             assertEquals(2, run.targetsRemaining)
             assertEquals(3, run.throwsLeft)
             assertTrue(run.isPlatformIntact(cover))
@@ -106,7 +106,7 @@ class HarborLevelTest {
 
     private fun assertDirectImpact(velocity: Vector2, cue: ShotCue) {
         val events = mutableListOf<ShotEvent>()
-        val world = ShotWorld(Arena.harborLock) { events.add(it) }
+        val world = ShotWorld(TestLevels.yard) { events.add(it) }
         try {
             world.launch(velocity)
             for (step in 0 until 95) {
@@ -114,7 +114,7 @@ class HarborLevelTest {
                 if (events.any { it.cue == cue }) break
             }
             val impact = events.single { it.cue == cue }
-            assertEquals(Arena.harborLock.targets.first(), impact.target)
+            assertEquals(TestLevels.yard.targets.first(), impact.target)
             assertEquals(ShotState.IN_FLIGHT, world.state)
             assertEquals(2, world.targetsRemaining)
             assertTrue(events.none { it.cue == ShotCue.BLAST })

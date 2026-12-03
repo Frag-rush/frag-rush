@@ -6,20 +6,23 @@ import ktx.app.KtxGame
 import ktx.app.KtxScreen
 
 class FragRush : KtxGame<KtxScreen>(clearScreen = false) {
+    private lateinit var levels: List<Level>
     private lateinit var progress: PlayerProgress
     private lateinit var sounds: ShotSounds
 
     override fun create() {
         Box2D.init()
-        progress = PlayerProgress(Gdx.app.getPreferences(PlayerProgress.PREFERENCES_NAME))
+        levels = Arena.trainingLevels + TiledLevelLoader().load(Arena.YARD_MAP)
+        progress = PlayerProgress(Gdx.app.getPreferences(PlayerProgress.PREFERENCES_NAME), levels.size)
         sounds = ShotSounds()
-        addScreen(MenuScreen(progress, ::openLevel))
+        addScreen(MenuScreen(levels, progress, ::openLevel))
         setScreen<MenuScreen>()
     }
 
     private fun openLevel(levelIndex: Int) {
         if (!progress.canPlay(levelIndex)) return
-        addScreen(PrototypeScreen(levelIndex, progress::recordCompletion, sounds, ::returnToMenu))
+        val run = LevelRun(levels, levelIndex, progress::recordCompletion)
+        addScreen(PrototypeScreen(run, sounds, ::returnToMenu))
         setScreen<PrototypeScreen>()
     }
 

@@ -4,17 +4,18 @@ import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Disposable
 
 internal class LevelRun(
+    private val levels: List<Level>,
     startLevelIndex: Int = 0,
     private val onLevelCompleted: (Int) -> Unit = {},
-    private val onShotEvent: (ShotEvent) -> Unit = {},
 ) : Disposable {
+    var onShotEvent: (ShotEvent) -> Unit = {}
     private var levelIndex = startLevelIndex
     private var shot = newShot(levelIndex)
     private var resultTime = 0f
 
-    val level get() = Arena.levels[levelIndex]
+    val level get() = levels[levelIndex]
     val levelNumber get() = levelIndex + 1
-    val levelCount get() = Arena.levels.size
+    val levelCount get() = levels.size
     val shotState get() = shot.state
     val orbX get() = shot.orbX
     val orbY get() = shot.orbY
@@ -30,7 +31,7 @@ internal class LevelRun(
 
     fun isPlatformIntact(platform: Platform): Boolean = shot.isPlatformIntact(platform)
 
-    var throwsLeft = THROWS_PER_LEVEL
+    var throwsLeft = level.throwLimit
         private set
 
     fun launch(velocity: Vector2) {
@@ -48,7 +49,7 @@ internal class LevelRun(
                     onLevelCompleted(levelIndex)
                     if (level.charge == null) {
                         val target = level.targets.single()
-                        onShotEvent(ShotEvent(ShotCue.RELAY, target.x, target.y))
+                        onShotEvent(ShotEvent(ShotCue.RELAY, target.x, target.y, target = target))
                     }
                 }
             }
@@ -78,10 +79,10 @@ internal class LevelRun(
         shot = nextShot
         levelIndex = index
         resultTime = 0f
-        throwsLeft = THROWS_PER_LEVEL
+        throwsLeft = level.throwLimit
     }
 
-    private fun newShot(index: Int) = ShotWorld(Arena.levels[index], onShotEvent)
+    private fun newShot(index: Int) = ShotWorld(levels[index]) { onShotEvent(it) }
 
     private fun resetShot() {
         shot.reset()
@@ -91,7 +92,6 @@ internal class LevelRun(
     override fun dispose() = shot.dispose()
 
     private companion object {
-        const val THROWS_PER_LEVEL = 3
         const val HIT_DELAY = 0.9f
         const val MISS_DELAY = 0.7f
     }
