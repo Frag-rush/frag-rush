@@ -22,7 +22,7 @@ internal class HeroRigMotion {
         get() = when (phase) {
             Phase.IDLE -> idleAt(clock)
             Phase.AIMING -> windup()
-            Phase.WHIP -> start.mix(release, ease(time / WHIP_TIME))
+            Phase.WHIP -> start.mix(release, ease(time / WHIP_TIME)).copy(openHand = false)
             Phase.RELEASE_MARK -> release
             Phase.RECOVERY -> recover()
             Phase.RELAXING -> start.mix(idleAt(clock), ease(time / RELAX_TIME))
