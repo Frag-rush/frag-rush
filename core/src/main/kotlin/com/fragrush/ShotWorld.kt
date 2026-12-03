@@ -29,7 +29,7 @@ internal class ShotWorld(private val level: Level, private val onEvent: (ShotEve
     private val terrain = level.platforms.associateWith(::createPlatform).toMutableMap()
     private val activeRelays = level.targets.toMutableSet()
     private var orb = createOrb()
-    private val guards = if (level === Arena.harborLock) GuardContacts(world, level.targets) else null
+    private val guards = if (level.targets.any { it.guard != null }) GuardContacts(world, level.targets) else null
     private var touchedRelay = false
     private var accumulator = 0f
     private var flightTime = 0f
@@ -126,7 +126,7 @@ internal class ShotWorld(private val level: Level, private val onEvent: (ShotEve
         for (target in reached) {
             activeRelays.remove(target)
             guards?.remove(target)
-            onEvent(ShotEvent(ShotCue.RELAY, target.x, target.y))
+            onEvent(ShotEvent(ShotCue.RELAY, target.x, target.y, target = target))
         }
         for ((platform, body) in broken) {
             world.destroyBody(body)

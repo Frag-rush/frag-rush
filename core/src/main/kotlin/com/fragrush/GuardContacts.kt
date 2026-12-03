@@ -12,10 +12,10 @@ import ktx.box2d.circle
 
 internal data class GuardHitZone(val target: RelayTarget, val cue: ShotCue)
 
-/** Box2D bodies for the two guards. Contacts are reported after the world step. */
+/** Box2D guard bodies. Contacts are reported after the world step. */
 internal class GuardContacts(private val world: World, targets: List<RelayTarget>) {
-    private val bodies = targets.mapIndexed { index, target ->
-        target to createGuard(target, crouched = index == 1)
+    private val bodies = targets.mapNotNull { target ->
+        target.guard?.let { target to createGuard(target, it) }
     }.toMap().toMutableMap()
     private val nextImpactAt = mutableMapOf<RelayTarget, Float>()
     private val pending = mutableMapOf<RelayTarget, ShotEvent>()
@@ -57,11 +57,12 @@ internal class GuardContacts(private val world: World, targets: List<RelayTarget
         bodies.remove(target)?.let(world::destroyBody)
     }
 
-    private fun createGuard(target: RelayTarget, crouched: Boolean): Body {
+    private fun createGuard(target: RelayTarget, spawn: GuardSpawn): Body {
+        val crouched = spawn.type == GuardType.RED
         val headHeight = if (crouched) 0.99f else 1.38f
         val bodyHeight = if (crouched) 0.46f else 0.70f
         val guard = world.body {
-            position.set(target.x, Arena.FLOOR_TOP)
+            position.set(target.x, spawn.feetY)
             box(0.65f, 0.65f, position = Vector2(0.05f, bodyHeight)) {
                 friction = 0.23f
                 restitution = 0.22f

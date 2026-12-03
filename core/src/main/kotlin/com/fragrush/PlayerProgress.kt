@@ -2,14 +2,14 @@ package com.fragrush
 
 import com.badlogic.gdx.Preferences
 
-internal class PlayerProgress(private val preferences: Preferences) {
+internal class PlayerProgress(private val preferences: Preferences, private val levelCount: Int) {
     var completedCount = readCompletedCount()
         private set
 
-    val allCleared get() = completedCount == Arena.levels.size
+    val allCleared get() = completedCount == levelCount
     val continueLevelIndex get() = if (allCleared) 0 else completedCount
 
-    fun canPlay(levelIndex: Int): Boolean = levelIndex in Arena.levels.indices && levelIndex <= completedCount
+    fun canPlay(levelIndex: Int): Boolean = levelIndex in 0 until levelCount && levelIndex <= completedCount
 
     fun recordCompletion(levelIndex: Int) {
         if (allCleared || levelIndex != completedCount) return
@@ -26,7 +26,7 @@ internal class PlayerProgress(private val preferences: Preferences) {
         } catch (_: ClassCastException) {
             0
         }
-        return saved.coerceIn(0, Arena.levels.size)
+        return saved.coerceIn(0, levelCount)
     }
 
     companion object {

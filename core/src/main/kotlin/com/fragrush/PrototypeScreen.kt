@@ -8,20 +8,22 @@ import com.badlogic.gdx.utils.viewport.FitViewport
 import ktx.app.KtxScreen
 
 internal class PrototypeScreen(
-    startLevelIndex: Int,
-    onLevelCompleted: (Int) -> Unit,
+    private val levelRun: LevelRun,
     private val sounds: ShotSounds,
     private val onMenu: () -> Unit,
 ) : KtxScreen {
     private val effects = ShotEffects()
     private val yardAnimation = YardAnimation()
-    private val levelRun = LevelRun(startLevelIndex, onLevelCompleted, ::showFeedback)
     private val viewport = FitViewport(Arena.WIDTH, Arena.HEIGHT)
     private val renderer = PrototypeRenderer(viewport)
     private val touch = Vector2()
     private val grabOrigin = Vector2()
     private val velocity = Vector2()
     private var dragPointer = NO_POINTER
+
+    init {
+        levelRun.onShotEvent = ::showFeedback
+    }
 
     private val input = object : InputAdapter() {
         override fun touchDown(screenX: Int, screenY: Int, pointer: Int, button: Int): Boolean {
@@ -82,13 +84,13 @@ internal class PrototypeScreen(
 
     private fun aim(x: Int, y: Int) {
         locate(x, y)
-        val dragScale = if (levelRun.level === Arena.harborLock) YardRig.DRAG_SCALE else Arena.DRAG_SCALE
+        val dragScale = levelRun.level.yard?.dragScale ?: Arena.DRAG_SCALE
         velocity.set(grabOrigin).sub(touch).scl(dragScale).limit(Arena.MAX_THROW_SPEED)
     }
 
     private fun canGrabCharge(): Boolean {
         if (!levelRun.canAim) return false
-        val center = if (levelRun.level === Arena.harborLock) yardAnimation.heldPosition else levelRun.level.launchPoint
+        val center = levelRun.level.yard?.let { yardAnimation.heldPosition(it.heroFeet) } ?: levelRun.level.launchPoint
         return touch.dst2(center.x, center.y) <= 0.9f * 0.9f
     }
 
@@ -106,7 +108,7 @@ internal class PrototypeScreen(
 
     private fun showFeedback(event: ShotEvent) {
         effects.add(event)
-        if (levelRun.level === Arena.harborLock) yardAnimation.onShotEvent(event)
+        if (levelRun.level.yard != null) yardAnimation.onShotEvent(event)
         sounds.play(event)
     }
 
@@ -140,7 +142,9 @@ internal class PrototypeScreen(
     override fun render(delta: Float) {
         effects.update(delta)
         yardAnimation.update(delta)
+        val level = levelRun.level
         levelRun.update(delta)
+        if (levelRun.level !== level) clearFeedback()
         renderer.draw(levelRun, velocity, effects, yardAnimation)
     }
 
