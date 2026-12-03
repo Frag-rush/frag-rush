@@ -1,69 +1,40 @@
 {
-  "source": "Built-in ImageGen, original character designs from Frag Rush.",
-  "prompts": {
-    "hero": "Make a PRODUCTION CUTOUT RIG sprite atlas of separate original body pieces for our hand-painted cartoon mobile game. Exact same character identity as the supplying reference. True transparent background. Wide landscape exactly 3 columns × 2 rows, SIX separated objects with clean broad gutters. Top left ONLY full detached head from neck upward with identical face equipment and orientation. Top middle ONLY the original vest or jacket torso, cropped straight across at the waist, neck and shoulders visible, no arms or head attached, shoulder edge rounded for layered sleeves. Top right ONLY the original trousers and both boots from waist down, both heels flat on a common ground line with a broad expressive stance, preserve exact costume. Bottom left ONLY one short bent cloth upper-arm sleeve from shoulder to elbow DRAWN HORIZONTALLY with its shoulder at the left of the cell and its elbow to the right, no hand. Bottom middle ONLY one lower arm and closed gloved fist pointing horizontally to the RIGHT, elbow at the left of this cell and knuckles at the right. Bottom right ONLY one same lower arm with a relaxed OPEN glove extended to the right, identical elbow position, glove size, perspective, and colour. All three arm pieces are viewed in side profile, almost straight horizontal, painting and outline soft round sockets at attachment edges. No prop, weapon, typography, labels, background, assembled character, extra objects, lines between cells or watermark. Preserve bold clean dark contour, playful proportions and detailed painted highlights of the supplied original art. The six pieces must be visually separate and capable of overlapping cleanly at shoulder, neck, waist and elbow. The character is the existing right-facing olive cartoon operator, with helmet and amber badge, khaki short sleeves, olive vest, gloves, trousers with knee pads and boots.",
-    "guard": "Make a PRODUCTION CUTOUT RIG sprite atlas of separate original body pieces for our hand-painted cartoon mobile game. Exact same character identity as the supplying reference. True transparent background. Wide landscape exactly 3 columns × 2 rows, SIX separated objects with clean broad gutters. Top left ONLY full detached head from neck upward with identical face equipment and orientation. Top middle ONLY the original vest or jacket torso, cropped straight across at the waist, neck and shoulders visible, no arms or head attached, shoulder edge rounded for layered sleeves. Top right ONLY the original trousers and both boots from waist down, both heels flat on a common ground line with a broad expressive stance, preserve exact costume. Bottom left ONLY one short bent cloth upper-arm sleeve from shoulder to elbow DRAWN HORIZONTALLY with its shoulder at the left of the cell and its elbow to the right, no hand. Bottom middle ONLY one lower arm and closed gloved fist pointing horizontally to the RIGHT, elbow at the left of this cell and knuckles at the right. Bottom right ONLY one same lower arm with a relaxed OPEN glove extended to the right, identical elbow position, glove size, perspective, and colour. All three arm pieces are viewed in side profile, almost straight horizontal, painting and outline soft round sockets at attachment edges. No prop, weapon, typography, labels, background, assembled character, extra objects, lines between cells or watermark. Preserve bold clean dark contour, playful proportions and detailed painted highlights of the supplied original art. The six pieces must be visually separate and capable of overlapping cleanly at shoulder, neck, waist and elbow. The character is the existing left-facing masked blue-visor opponent, with fully-covered face, cool blue visor, dark violet costume, rust red neck scarf, golden sleeve marking and dark boots."
-  },
-  "atlases": [
-    {
-      "file": "hero.png",
-      "parts": {
-        "head": [
-          236,
-          212
-        ],
-        "torso": [
-          236,
-          167
-        ],
-        "legs": [
-          236,
-          165
-        ],
-        "sleeve": [
-          236,
-          156
-        ],
-        "fist": [
-          236,
-          117
-        ],
-        "open": [
-          236,
-          114
-        ]
-      },
-      "technical_checks_passed": true
+  "source": "OpenAI ImageGen, Frag Rush approved Loading Yard character key-pose study",
+  "source_sha256": "633a0379ab494bce97291106656a81556c8567c6747f194bf7997acadbabf8a8",
+  "approval": "Hero and blue guard silhouettes approved on 2026-12-03",
+  "license": "Original project artwork generated for Frag Rush",
+  "processing": "Silhouette matting, joint-aligned extraction and packing from the approved sheet",
+  "technical_checks_passed": true,
+  "assets": {
+    "hero": {
+      "size": [
+        768,
+        292
+      ],
+      "parts": [
+        "head",
+        "torso",
+        "legs",
+        "sleeve",
+        "fist",
+        "open",
+        "hold",
+        "charge"
+      ]
     },
-    {
-      "file": "guard.png",
-      "parts": {
-        "head": [
-          236,
-          212
-        ],
-        "torso": [
-          236,
-          185
-        ],
-        "legs": [
-          236,
-          169
-        ],
-        "sleeve": [
-          236,
-          149
-        ],
-        "fist": [
-          236,
-          98
-        ],
-        "open": [
-          236,
-          101
-        ]
-      },
-      "technical_checks_passed": true
+    "guard": {
+      "size": [
+        768,
+        348
+      ],
+      "parts": [
+        "head",
+        "torso",
+        "legs",
+        "sleeve",
+        "fist",
+        "open"
+      ]
     }
-  ]
+  }
 }

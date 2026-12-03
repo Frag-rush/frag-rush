@@ -1,17 +1,17 @@
 guard.png
-size: 768, 512
+size: 768, 348
 format: RGBA8888
 filter: Linear, Linear
 repeat: none
 head
-  bounds: 8, 8, 236, 212
+  bounds: 8, 8, 106, 100
 torso
-  bounds: 264, 8, 236, 185
+  bounds: 130, 8, 185, 149
 legs
-  bounds: 520, 8, 236, 169
+  bounds: 331, 8, 252, 244
 sleeve
-  bounds: 8, 264, 236, 149
+  bounds: 599, 8, 102, 54
 fist
-  bounds: 264, 264, 236, 98
+  bounds: 8, 268, 136, 66
 open
-  bounds: 520, 264, 236, 101
+  bounds: 160, 268, 118, 72

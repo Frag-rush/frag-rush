@@ -1,17 +1,21 @@
 hero.png
-size: 768, 512
+size: 768, 292
 format: RGBA8888
 filter: Linear, Linear
 repeat: none
 head
-  bounds: 8, 8, 236, 212
+  bounds: 8, 8, 139, 130
 torso
-  bounds: 264, 8, 236, 167
+  bounds: 163, 8, 166, 138
 legs
-  bounds: 520, 8, 236, 165
+  bounds: 345, 8, 241, 184
 sleeve
-  bounds: 8, 264, 236, 156
+  bounds: 602, 8, 118, 58
 fist
-  bounds: 264, 264, 236, 117
+  bounds: 8, 208, 102, 55
 open
-  bounds: 520, 264, 236, 114
+  bounds: 126, 208, 174, 62
+hold
+  bounds: 316, 208, 110, 76
+charge
+  bounds: 442, 208, 55, 62
