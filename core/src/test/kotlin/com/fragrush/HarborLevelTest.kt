@@ -54,7 +54,7 @@ class HarborLevelTest {
         try {
             assertEquals(TestLevels.yard.launchPoint.x, run.orbX, 0f)
             assertEquals(TestLevels.yard.launchPoint.y, run.orbY, 0f)
-            run.launch(Vector2(6.1f, 6.1f))
+            run.launch(Vector2(9.4f, 4.6f))
             repeat(180) { run.update(FRAME) }
             assertTrue(run.canAim)
             assertEquals(1, run.targetsRemaining)
@@ -83,7 +83,7 @@ class HarborLevelTest {
         val run = LevelRun(TestLevels.campaign, TestLevels.campaign.lastIndex)
         val cover = run.level.platforms.single { it.breakable }
         try {
-            run.launch(Vector2(6.1f, 6.1f))
+            run.launch(Vector2(9.4f, 4.6f))
             repeat(180) { run.update(FRAME) }
             assertEquals(1, run.targetsRemaining)
             assertFalse(run.isPlatformIntact(cover))
@@ -100,11 +100,11 @@ class HarborLevelTest {
 
     @Test
     fun headAndBodyCollisionsEmitDistinctEventsBeforeTheBlast() {
-        assertDirectImpact(Vector2(6.1f, 6.1f), ShotCue.GUARD_HEAD)
-        assertDirectImpact(Vector2(6.7f, 4.6f), ShotCue.GUARD_BODY)
+        assertDirectImpact(Vector2(9.4f, 4.6f), ShotCue.GUARD_HEAD, 1.50f..1.97f)
+        assertDirectImpact(Vector2(9.2f, 3.8f), ShotCue.GUARD_BODY, 0.95f..1.49f)
     }
 
-    private fun assertDirectImpact(velocity: Vector2, cue: ShotCue) {
+    private fun assertDirectImpact(velocity: Vector2, cue: ShotCue, heightAboveFeet: ClosedFloatingPointRange<Float>) {
         val events = mutableListOf<ShotEvent>()
         val world = ShotWorld(TestLevels.yard) { events.add(it) }
         try {
@@ -114,7 +114,10 @@ class HarborLevelTest {
                 if (events.any { it.cue == cue }) break
             }
             val impact = events.single { it.cue == cue }
-            assertEquals(TestLevels.yard.targets.first(), impact.target)
+            val blue = TestLevels.yard.targets.first()
+            assertEquals(blue, impact.target)
+            val feet = requireNotNull(blue.guard).feetY
+            assertTrue(impact.y - feet in heightAboveFeet)
             assertEquals(ShotState.IN_FLIGHT, world.state)
             assertEquals(2, world.targetsRemaining)
             assertTrue(events.none { it.cue == ShotCue.BLAST })

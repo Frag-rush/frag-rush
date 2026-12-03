@@ -64,7 +64,8 @@ class YardAnimationTest {
         val torsoReaction = BlueGuardRigMotion.pose(animation.enemyPose(blue, 0f), animation.elapsed)
         val headReaction = BlueGuardRigMotion.pose(animation.enemyPose(red, 0f), animation.elapsed)
         assertTrue(torsoReaction.torsoAngle < headReaction.torsoAngle)
-        assertTrue(headReaction.nearHand.y > torsoReaction.nearHand.y)
+        assertTrue(headReaction.farHand.y > torsoReaction.farHand.y)
+        assertTrue(headReaction.headAngle > torsoReaction.headAngle)
 
         repeat(5) { animation.update(0.1f) }
         assertNotEquals(GuardFrame.RECOIL, animation.enemyPose(blue, 0f).frame)
@@ -92,14 +93,12 @@ class YardAnimationTest {
         assertEquals(GuardFrame.RECOIL, beginFall.frame)
         assertEquals(reaction.offsetX, beginFall.offsetX)
         assertEquals(impactPose, BlueGuardRigMotion.pose(beginFall, animation.elapsed))
-        val feet = WorldPoint(blue.x, requireNotNull(blue.guard).feetY)
-        val startingPlacement = BlueGuardRigMotion.placement(feet, beginFall.fallProgress)
-        assertEquals(feet, startingPlacement.origin)
-        assertEquals(0f, startingPlacement.tilt, 0f)
+        assertEquals(0f, beginFall.fallProgress, 0f)
         repeat(6) { animation.update(0.1f) }
         val fading = animation.enemyPose(blue, 0f)
         assertEquals(GuardFrame.DOWN, fading.frame)
-        assertTrue(BlueGuardRigMotion.placement(feet, fading.fallProgress).tilt < -75f)
+        assertEquals(1f, fading.fallProgress, 0f)
+        assertTrue(BlueGuardRigMotion.pose(fading, animation.elapsed).hips.y < impactPose.hips.y)
         assertTrue(fading.opacity > 0f && fading.opacity < 1f)
         repeat(6) { animation.update(0.1f) }
         assertEquals(0f, animation.enemyPose(blue, 0f).opacity, 0.001f)
