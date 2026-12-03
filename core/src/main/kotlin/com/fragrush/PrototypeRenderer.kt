@@ -79,8 +79,13 @@ internal class PrototypeRenderer(private val viewport: Viewport) : Disposable {
             val guard = target.guard ?: continue
             val pose = animation.enemyPose(target, 0f)
             if (pose.frame != GuardFrame.DAZED) continue
-            val x = target.x + pose.offsetX - 0.20f
-            val y = guard.feetY + if (guard.type == GuardType.BLUE) 1.95f else 1.70f
+            val head = if (guard.type == GuardType.BLUE) {
+                RigBody.GUARD.neck(BlueGuardRigMotion.pose(pose, animation.elapsed)) + WorldPoint(0f, 0.65f)
+            } else {
+                WorldPoint(-0.20f, 1.70f)
+            }
+            val x = target.x + pose.offsetX + head.x
+            val y = guard.feetY + head.y
             for (star in 0..2) {
                 val angle = animation.elapsed * 215f + star * 120f
                 drawDizzyStar(x + 0.38f * MathUtils.cosDeg(angle), y + 0.12f * MathUtils.sinDeg(angle))

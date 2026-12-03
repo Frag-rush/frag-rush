@@ -17,9 +17,8 @@ internal class HarborArt : Disposable {
     private val crate = load("crate.png")
     private val floor = load("floor.png")
     private val shadow = load("contact-shadow.png")
-    private val blueAtlas = load("enemy-blue-poses.png")
     private val redAtlas = load("enemy-red-poses.png")
-    private val enemies = mapOf(GuardType.BLUE to split(blueAtlas), GuardType.RED to split(redAtlas))
+    private val redFrames = split(redAtlas)
 
     fun draw(batch: SpriteBatch, run: LevelRun, animation: YardAnimation) {
         val yard = requireNotNull(run.level.yard)
@@ -33,11 +32,14 @@ internal class HarborArt : Disposable {
             if (pose.opacity <= 0f) continue
             val x = target.x + pose.offsetX
             batch.setColor(1f, 1f, 1f, pose.opacity)
-            drawShadow(batch, WorldPoint(x, guard.feetY), if (pose.frame == GuardFrame.DOWN) 1.77f else 1.3f)
-            if (guard.type == GuardType.BLUE && pose.frame != GuardFrame.DOWN) {
-                guardRig.draw(batch, WorldPoint(x, guard.feetY), BlueGuardRigMotion.pose(pose, animation.elapsed), pose.opacity)
+            if (guard.type == GuardType.BLUE) {
+                val fall = pose.fallProgress
+                drawShadow(batch, WorldPoint(x + 0.59f * fall, guard.feetY), 1.30f + 0.72f * fall)
+                val placement = BlueGuardRigMotion.placement(WorldPoint(x, guard.feetY), fall)
+                guardRig.draw(batch, placement, BlueGuardRigMotion.pose(pose, animation.elapsed), pose.opacity)
             } else {
-                val frame = enemies.getValue(guard.type)[pose.frame.ordinal]
+                drawShadow(batch, WorldPoint(x, guard.feetY), if (pose.frame == GuardFrame.DOWN) 1.77f else 1.3f)
+                val frame = redFrames[pose.frame.ordinal]
                 batch.draw(
                     frame, x - YardRig.HERO_WIDTH / 2f, guard.feetY, YardRig.HERO_WIDTH, YardRig.HERO_HEIGHT * pose.heightScale,
                 )
@@ -51,7 +53,7 @@ internal class HarborArt : Disposable {
             }
         }
         drawShadow(batch, yard.heroFeet, 1.4f)
-        heroRig.draw(batch, yard.heroFeet, animation.hero.pose, 1f)
+        heroRig.draw(batch, RigPlacement(yard.heroFeet), animation.hero.pose, 1f)
     }
 
     private fun drawFloor(batch: SpriteBatch, platform: Platform) {
@@ -82,7 +84,7 @@ internal class HarborArt : Disposable {
         scenery.dispose()
         heroRig.dispose()
         guardRig.dispose()
-        listOf(barrier, crate, floor, shadow, blueAtlas, redAtlas)
+        listOf(barrier, crate, floor, shadow, redAtlas)
             .forEach { it.dispose() }
     }
 }

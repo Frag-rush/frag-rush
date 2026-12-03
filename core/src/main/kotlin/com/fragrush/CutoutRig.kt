@@ -4,6 +4,7 @@ import com.badlogic.gdx.Gdx
 import com.badlogic.gdx.graphics.g2d.SpriteBatch
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
 import com.badlogic.gdx.graphics.g2d.TextureRegion
+import com.badlogic.gdx.math.Affine2
 import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.utils.Disposable
 import kotlin.math.atan2
@@ -38,8 +39,8 @@ internal enum class RigBody(
     val upperArm: Float,
     val forearm: Float,
 ) {
-    HERO(1f, 0.73f, 0.71f, 0.73f, 0.80f, 0.53f, 0.59f),
-    GUARD(-1f, 0.64f, 0.61f, 0.62f, 0.70f, 0.45f, 0.51f);
+    HERO(1f, 0.79f, 0.73f, 0.66f, 0.85f, 0.44f, 0.53f),
+    GUARD(-1f, 0.69f, 0.67f, 0.59f, 0.75f, 0.37f, 0.46f);
 
     fun nearArm(pose: RigPose): RigArm = arm(pose, near = true)
 
@@ -48,14 +49,15 @@ internal enum class RigBody(
     fun hips(pose: RigPose): WorldPoint = WorldPoint(pose.hips.x, waist + pose.hips.y)
 
     fun neck(pose: RigPose): WorldPoint {
-        return hips(pose) + WorldPoint(0.055f * facing, torsoHeight - 0.12f).rotated(pose.torsoAngle)
+        return hips(pose) + WorldPoint(0.045f * facing, torsoHeight - 0.14f).rotated(pose.torsoAngle)
     }
 
     private fun arm(pose: RigPose, near: Boolean): RigArm {
-        val offset = if (near) -0.23f else 0.25f
-        val shoulder = hips(pose) + WorldPoint(offset * facing, torsoHeight * 0.68f).rotated(pose.torsoAngle)
+        val offset = if (near) -0.30f else 0.27f
+        val shoulder = hips(pose) + WorldPoint(offset * facing, torsoHeight * 0.70f).rotated(pose.torsoAngle)
         val hand = if (near) pose.nearHand else pose.farHand
-        val bend = if (near) -facing else facing
+        // The visible elbows fold toward the viewer when the fists pass in front of the chest.
+        val bend = if (near) 1f else -1f
         return solveArm(shoulder, hand, bend)
     }
 
@@ -83,28 +85,60 @@ internal class CutoutRig(atlasName: String, private val body: RigBody) : Disposa
     private val sleeve = part("sleeve")
     private val fist = part("fist")
     private val open = part("open")
+    private val legTransform = Affine2()
 
-    fun draw(batch: SpriteBatch, feet: WorldPoint, pose: RigPose, alpha: Float) {
+    fun draw(batch: SpriteBatch, placement: RigPlacement, pose: RigPose, alpha: Float) {
         batch.setColor(1f, 1f, 1f, alpha)
-        drawBodyPart(batch, legs, feet, body.legsHeight, 0f, 0.008f)
-        batch.setColor(0.76f, 0.78f, 0.79f, alpha)
-        drawArm(batch, feet, body.farArm(pose), fist)
+        drawLegs(batch, placement, pose)
+        batch.setColor(0.84f, 0.84f, 0.84f, alpha)
+        val far = body.farArm(pose)
+        val near = body.nearArm(pose)
+        drawSleeve(batch, placement, far, 0.66f)
+        drawGlove(batch, placement, far, fist, 0.66f)
         batch.setColor(1f, 1f, 1f, alpha)
-        drawBodyPart(batch, torso, feet + body.hips(pose), body.torsoHeight, pose.torsoAngle, 0.12f)
-        drawBodyPart(batch, head, feet + body.neck(pose), body.headHeight, pose.torsoAngle + pose.headAngle, 0.13f)
-        drawArm(batch, feet, body.nearArm(pose), if (pose.openHand) open else fist)
+        drawSleeve(batch, placement, near, 0.78f)
+        val torsoAngle = placement.tilt + pose.torsoAngle
+        drawBodyPart(batch, torso, placement.apply(body.hips(pose)), body.torsoHeight, torsoAngle, 0.16f)
+        drawBodyPart(batch, head, placement.apply(body.neck(pose)), body.headHeight, torsoAngle + pose.headAngle, 0.16f)
+        drawGlove(batch, placement, near, if (pose.openHand) open else fist, 0.78f)
     }
 
-    private fun drawArm(batch: SpriteBatch, feet: WorldPoint, arm: RigArm, glove: TextureRegion) {
-        drawBone(batch, sleeve, feet + arm.shoulder, feet + arm.elbow, 0.13f, 0.86f)
-        drawBone(batch, glove, feet + arm.elbow, feet + arm.hand, 0.10f, if (glove === open) 0.77f else 0.83f)
+    private fun drawLegs(batch: SpriteBatch, placement: RigPlacement, pose: RigPose) {
+        val height = body.legsHeight
+        val width = height * legs.regionWidth / legs.regionHeight
+        val origin = placement.apply(WorldPoint(-width / 2f, 0f))
+        val hips = WorldPoint(pose.hips.x, height + pose.hips.y).rotated(placement.tilt)
+        legTransform.setToRotation(placement.tilt)
+        // Shear toward the moving hips while preserving both sole positions.
+        legTransform.m01 = hips.x / height
+        legTransform.m11 = hips.y / height
+        legTransform.m02 = origin.x
+        legTransform.m12 = origin.y
+        batch.draw(legs, width, height, legTransform)
     }
 
-    private fun drawBone(batch: SpriteBatch, region: TextureRegion, start: WorldPoint, end: WorldPoint, root: Float, tip: Float) {
+    private fun drawSleeve(batch: SpriteBatch, placement: RigPlacement, arm: RigArm, thickness: Float) {
+        drawBone(batch, sleeve, placement.apply(arm.shoulder), placement.apply(arm.elbow), 0.18f, 0.86f, thickness)
+    }
+
+    private fun drawGlove(batch: SpriteBatch, placement: RigPlacement, arm: RigArm, glove: TextureRegion, thickness: Float) {
+        val tip = if (glove === open) 0.77f else 0.83f
+        drawBone(batch, glove, placement.apply(arm.elbow), placement.apply(arm.hand), 0.16f, tip, thickness)
+    }
+
+    private fun drawBone(
+        batch: SpriteBatch,
+        region: TextureRegion,
+        start: WorldPoint,
+        end: WorldPoint,
+        root: Float,
+        tip: Float,
+        thickness: Float,
+    ) {
         val dx = end.x - start.x
         val dy = end.y - start.y
         val width = sqrt(dx * dx + dy * dy) / (tip - root)
-        val height = width * region.regionHeight / region.regionWidth
+        val height = width * region.regionHeight / region.regionWidth * thickness
         val originX = width * root
         val originY = height / 2f
         val angle = atan2(dy, dx) * MathUtils.radDeg
@@ -121,6 +155,10 @@ internal class CutoutRig(atlasName: String, private val body: RigBody) : Disposa
     private fun part(name: String): TextureRegion = requireNotNull(atlas.findRegion(name)) { "Missing rig part $name" }
 
     override fun dispose() = atlas.dispose()
+}
+
+internal data class RigPlacement(val origin: WorldPoint, val tilt: Float = 0f) {
+    fun apply(point: WorldPoint): WorldPoint = origin + point.rotated(tilt)
 }
 
 internal operator fun WorldPoint.plus(other: WorldPoint) = WorldPoint(x + other.x, y + other.y)

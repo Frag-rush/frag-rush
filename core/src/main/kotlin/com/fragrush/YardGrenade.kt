@@ -21,6 +21,7 @@ internal object YardGrenade {
     fun drawAt(shapes: ShapeRenderer, center: WorldPoint, angle: Float) {
         shapes.translate(center.x, center.y, 0f)
         shapes.rotate(0f, 0f, 1f, angle)
+        shapes.scale(0.90f, 0.90f, 1f)
 
         shapes.color = outline
         shapes.ellipse(-0.25f, -0.28f, 0.50f, 0.55f, 24)
