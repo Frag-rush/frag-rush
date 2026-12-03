@@ -15,7 +15,7 @@ class ShotWorldTest {
     @Before
     fun setUp() {
         Box2D.init()
-        arena = ShotWorld(Arena.levels.first()) { bounces.add(it) }
+        arena = ShotWorld(Arena.trainingLevels.first()) { bounces.add(it) }
     }
 
     @After

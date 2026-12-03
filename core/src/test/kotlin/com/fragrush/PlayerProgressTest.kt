@@ -16,22 +16,22 @@ class PlayerProgressTest {
 
     @Test
     fun freshProfileOnlyAllowsLevelOne() {
-        val progress = PlayerProgress(preferences())
+        val progress = PlayerProgress(preferences(), TestLevels.campaign.size)
 
         assertEquals(0, progress.continueLevelIndex)
         assertTrue(progress.canPlay(0))
         assertFalse(progress.canPlay(1))
         assertFalse(progress.canPlay(-1))
-        assertFalse(progress.canPlay(Arena.levels.size))
+        assertFalse(progress.canPlay(TestLevels.campaign.size))
     }
 
     @Test
     fun reopeningPreferencesRestoresProgressAndReplaysKeepIt() {
-        val progress = PlayerProgress(preferences())
+        val progress = PlayerProgress(preferences(), TestLevels.campaign.size)
         progress.recordCompletion(0)
         progress.recordCompletion(2)
 
-        val restored = PlayerProgress(preferences())
+        val restored = PlayerProgress(preferences(), TestLevels.campaign.size)
         assertEquals(1, restored.completedCount)
         assertEquals(1, restored.continueLevelIndex)
         assertTrue(restored.canPlay(1))
@@ -39,32 +39,32 @@ class PlayerProgressTest {
 
         restored.recordCompletion(1)
         restored.recordCompletion(0)
-        assertEquals(2, PlayerProgress(preferences()).completedCount)
+        assertEquals(2, PlayerProgress(preferences(), TestLevels.campaign.size).completedCount)
 
         restored.recordCompletion(2)
-        val trainingComplete = PlayerProgress(preferences())
+        val trainingComplete = PlayerProgress(preferences(), TestLevels.campaign.size)
         assertFalse(trainingComplete.allCleared)
         assertEquals(3, trainingComplete.continueLevelIndex)
         assertTrue(trainingComplete.canPlay(3))
 
         trainingComplete.recordCompletion(3)
-        val finished = PlayerProgress(preferences())
+        val finished = PlayerProgress(preferences(), TestLevels.campaign.size)
         assertTrue(finished.allCleared)
         assertEquals(0, finished.continueLevelIndex)
-        assertTrue(Arena.levels.indices.all(finished::canPlay))
+        assertTrue(TestLevels.campaign.indices.all(finished::canPlay))
     }
 
     @Test
     fun invalidSavedValuesDoNotBreakTheMenu() {
         val storage = preferences()
         storage.putString("completedLevels", "invalid").flush()
-        assertEquals(0, PlayerProgress(preferences()).completedCount)
+        assertEquals(0, PlayerProgress(preferences(), TestLevels.campaign.size).completedCount)
 
         storage.putInteger("completedLevels", -1).flush()
-        assertEquals(0, PlayerProgress(preferences()).completedCount)
+        assertEquals(0, PlayerProgress(preferences(), TestLevels.campaign.size).completedCount)
 
         storage.putInteger("completedLevels", Int.MAX_VALUE).flush()
-        assertEquals(Arena.levels.size, PlayerProgress(preferences()).completedCount)
+        assertEquals(TestLevels.campaign.size, PlayerProgress(preferences(), TestLevels.campaign.size).completedCount)
     }
 
     private fun preferences() = HeadlessPreferences(FileHandle(File(temporaryFolder.root, "progress")))

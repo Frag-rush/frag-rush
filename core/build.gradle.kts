@@ -7,6 +7,10 @@ kotlin {
     jvmToolchain(17)
 }
 
+sourceSets.test {
+    resources.srcDir(rootProject.file("assets/maps"))
+}
+
 dependencies {
     api(libs.gdx.core)
     api(libs.ktx.app)

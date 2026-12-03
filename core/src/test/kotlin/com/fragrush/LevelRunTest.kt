@@ -15,7 +15,7 @@ class LevelRunTest {
     @Before
     fun setUp() {
         Box2D.init()
-        run = LevelRun()
+        run = LevelRun(TestLevels.campaign)
     }
 
     @After
@@ -36,7 +36,7 @@ class LevelRunTest {
             updateUntil { run.levelNumber == index + 2 }
         }
 
-        assertEquals(Arena.harborLock, run.level)
+        assertEquals(TestLevels.yard, run.level)
         assertEquals(3, run.throwsLeft)
         assertTrue(run.canAim)
     }
@@ -84,7 +84,7 @@ class LevelRunTest {
     @Test
     fun selectedLevelReportsOneCompletionBeforeAdvancing() {
         val completed = mutableListOf<Int>()
-        val selectedRun = LevelRun(startLevelIndex = 1, onLevelCompleted = { completed.add(it) })
+        val selectedRun = LevelRun(TestLevels.campaign, startLevelIndex = 1, onLevelCompleted = { completed.add(it) })
         run.dispose()
         run = selectedRun
         assertEquals(2, run.levelNumber)
@@ -101,7 +101,7 @@ class LevelRunTest {
     @Test
     fun launchAndRelayEmitOneCueForAnAcceptedShot() {
         val events = mutableListOf<ShotEvent>()
-        val observedRun = LevelRun(onShotEvent = { events.add(it) })
+        val observedRun = LevelRun(TestLevels.campaign).apply { onShotEvent = { events.add(it) } }
         run.dispose()
         run = observedRun
 
@@ -114,7 +114,7 @@ class LevelRunTest {
         updateUntil { run.levelNumber == 2 }
 
         assertEquals(listOf(ShotCue.LAUNCH, ShotCue.RELAY), events.map { it.cue })
-        val target = Arena.levels.first().targets.single()
+        val target = Arena.trainingLevels.first().targets.single()
         assertEquals(target.x, events.last().x, 0f)
         assertEquals(target.y, events.last().y, 0f)
     }
