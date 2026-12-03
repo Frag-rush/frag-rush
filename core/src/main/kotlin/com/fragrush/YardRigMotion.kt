@@ -110,7 +110,7 @@ internal class HeroRigMotion {
         const val FOLLOW_TIME = 0.13f
         const val RECOVERY_TIME = 0.41f
         const val RELAX_TIME = 0.16f
-        val idle = RigPose(WorldPoint(0f, 0f), -3f, 3f, WorldPoint(-0.52f, 1.18f), WorldPoint(0.69f, 1.03f))
+        val idle = RigPose(WorldPoint(0f, 0f), -3f, 3f, WorldPoint(-0.55f, 1.02f), WorldPoint(0.69f, 1.03f))
         val lift = RigPose(WorldPoint(-0.04f, -0.025f), 3f, -3f, WorldPoint(-0.67f, 1.47f), WorldPoint(0.71f, 1.17f))
         val cock = RigPose(WorldPoint(-0.10f, -0.045f), 8f, -6f, WorldPoint(-0.71f, 1.98f), WorldPoint(0.87f, 1.37f))
         val release = RigPose(WorldPoint(0.22f, 0.04f), -33f, 22f, YardRig.releaseOffset, WorldPoint(-0.32f, 0.66f), true)
@@ -138,7 +138,7 @@ internal object BlueGuardRigMotion {
         return idle.mix(reaction, enemy.reaction)
     }
 
-    private val resting = RigPose(WorldPoint(0f, 0f), 3f, -1f, WorldPoint(0.51f, 0.76f), WorldPoint(-0.57f, 0.72f))
+    private val resting = RigPose(WorldPoint(0f, 0f), 3f, -1f, WorldPoint(0.42f, 0.64f), WorldPoint(-0.44f, 0.63f))
     private val cover = RigPose(WorldPoint(0.06f, -0.10f), 7f, -5f, WorldPoint(-0.11f, 1.22f), WorldPoint(-0.67f, 1.18f))
     private val recoil = RigPose(WorldPoint(0.12f, -0.035f), -23f, 13f, WorldPoint(-0.23f, 1.28f), WorldPoint(-0.66f, 1.43f), true)
     private val dazed = RigPose(WorldPoint(0.06f, -0.065f), 8f, 15f, WorldPoint(0.53f, 0.70f), WorldPoint(-0.22f, 1.80f))

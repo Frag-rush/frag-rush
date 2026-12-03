@@ -82,10 +82,9 @@ internal class CutoutRig(atlasName: String, private val body: RigBody) : Disposa
     private val legs = part("legs")
     private val torso = part("torso")
     private val head = part("head")
-    private val sleeve = part("sleeve")
-    private val fist = part("fist")
-    private val open = part("open")
-    private val hold = atlas.findRegion("hold")
+    private val nearSkin = RigArmSkin(part("near-arm"), 0.46f)
+    private val farSkin = RigArmSkin(part("far-arm"), 0.44f)
+    private val holdSkin = atlas.findRegion("gripping-arm")?.let { RigArmSkin(it, 0.46f) }
     private val legTransform = Affine2()
     val charge get() = part("charge")
 
@@ -93,20 +92,12 @@ internal class CutoutRig(atlasName: String, private val body: RigBody) : Disposa
         batch.setColor(1f, 1f, 1f, alpha)
         drawLegs(batch, feet, pose)
         batch.setColor(0.86f, 0.86f, 0.86f, alpha)
-        val far = body.farArm(pose)
-        val near = body.nearArm(pose)
-        drawSleeve(batch, feet, far, 0.86f)
-        drawGlove(batch, feet, far, fist, 0.86f)
+        farSkin.draw(batch, feet, body.farArm(pose))
         batch.setColor(1f, 1f, 1f, alpha)
-        drawSleeve(batch, feet, near, 1f)
         drawBodyPart(batch, torso, feet + body.hips(pose), body.torsoHeight, pose.torsoAngle, 0.13f)
+        val skin = if (carryingCharge && !pose.openHand) requireNotNull(holdSkin) else nearSkin
+        skin.draw(batch, feet, body.nearArm(pose))
         drawBodyPart(batch, head, feet + body.neck(pose), body.headHeight, pose.torsoAngle + pose.headAngle, 0.14f)
-        val glove = when {
-            carryingCharge -> requireNotNull(hold)
-            pose.openHand -> open
-            else -> fist
-        }
-        drawGlove(batch, feet, near, glove, 1f)
     }
 
     private fun drawLegs(batch: SpriteBatch, feet: WorldPoint, pose: RigPose) {
@@ -121,33 +112,6 @@ internal class CutoutRig(atlasName: String, private val body: RigBody) : Disposa
         batch.draw(legs, width, height, legTransform)
     }
 
-    private fun drawSleeve(batch: SpriteBatch, feet: WorldPoint, arm: RigArm, thickness: Float) {
-        drawBone(batch, sleeve, feet + arm.shoulder, feet + arm.elbow, 0.83f, thickness)
-    }
-
-    private fun drawGlove(batch: SpriteBatch, feet: WorldPoint, arm: RigArm, glove: TextureRegion, thickness: Float) {
-        val tip = if (glove === hold) 0.70f else 0.83f
-        drawBone(batch, glove, feet + arm.elbow, feet + arm.hand, tip, thickness)
-    }
-
-    private fun drawBone(
-        batch: SpriteBatch,
-        region: TextureRegion,
-        start: WorldPoint,
-        end: WorldPoint,
-        tip: Float,
-        thickness: Float,
-    ) {
-        val dx = end.x - start.x
-        val dy = end.y - start.y
-        val width = sqrt(dx * dx + dy * dy) / (tip - BONE_ROOT)
-        val height = width * region.regionHeight / region.regionWidth * thickness
-        val originX = width * BONE_ROOT
-        val originY = height / 2f
-        val angle = atan2(dy, dx) * MathUtils.radDeg
-        batch.draw(region, start.x - originX, start.y - originY, originX, originY, width, height, 1f, 1f, angle)
-    }
-
     private fun drawBodyPart(batch: SpriteBatch, part: TextureRegion, point: WorldPoint, height: Float, angle: Float, pivot: Float) {
         val width = height * part.regionWidth / part.regionHeight
         val x = width / 2f
@@ -158,10 +122,6 @@ internal class CutoutRig(atlasName: String, private val body: RigBody) : Disposa
     private fun part(name: String): TextureRegion = requireNotNull(atlas.findRegion(name)) { "Missing rig part $name" }
 
     override fun dispose() = atlas.dispose()
-
-    private companion object {
-        const val BONE_ROOT = 0.16f
-    }
 }
 
 internal operator fun WorldPoint.plus(other: WorldPoint) = WorldPoint(x + other.x, y + other.y)

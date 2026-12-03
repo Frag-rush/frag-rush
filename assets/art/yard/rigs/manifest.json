@@ -3,37 +3,41 @@
   "source_sha256": "633a0379ab494bce97291106656a81556c8567c6747f194bf7997acadbabf8a8",
   "approval": "Hero and blue guard silhouettes approved on 2026-12-03",
   "license": "Original project artwork generated for Frag Rush",
-  "processing": "Silhouette matting, joint-aligned extraction and packing from the approved sheet",
+  "processing": "Silhouette matting and continuous arm strips aligned to shoulder, elbow and hand for joint deformation",
+  "arm_uv_pivots_px": {
+    "width": 232,
+    "shoulder": 18,
+    "elbow": 107,
+    "hand": 190
+  },
   "technical_checks_passed": true,
   "assets": {
     "hero": {
       "size": [
         768,
-        292
+        304
       ],
       "parts": [
         "head",
         "torso",
         "legs",
-        "sleeve",
-        "fist",
-        "open",
-        "hold",
-        "charge"
+        "charge",
+        "gripping-arm",
+        "near-arm",
+        "far-arm"
       ]
     },
     "guard": {
       "size": [
         768,
-        348
+        364
       ],
       "parts": [
         "head",
         "torso",
         "legs",
-        "sleeve",
-        "fist",
-        "open"
+        "near-arm",
+        "far-arm"
       ]
     }
   }
